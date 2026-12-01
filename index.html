@@ -10,87 +10,99 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <style>
-:root{--ink:#1d2430;--muted:#5b6575;--line:#dfe3ea;--bg:#f4f6f9;--card:#fff;--brand:#1f3a5f;--brand2:#2f5d92;--red:#c0392b;--redbg:#fdecea;--amber:#b7791f;--amberbg:#fff6e0;--green:#2e7d32;--greenbg:#e8f5e9;--blue:#1565c0;--bluebg:#e3f0fd}
+:root{--ink:#1d2430;--muted:#5b6575;--line:#dfe3ea;--bg:#f4f6f9;--card:#fff;--brand:#1f3a5f;--brand2:#2f5d92;--red:#c0392b;--redbg:#fdecea;--amber:#a76d12;--amberbg:#fff6e0;--green:#2e7d32;--greenbg:#e8f5e9;--blue:#1565c0;--bluebg:#e3f0fd}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
 a{color:var(--brand2);text-decoration:none}
 button,select,input,textarea{font:inherit;color:inherit}
-header.top{background:var(--brand);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;position:sticky;top:0;z-index:20}
+h1{font-size:20px;margin:0}
+header.top{background:var(--brand);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;position:sticky;top:0;z-index:20;padding-top:max(10px,env(safe-area-inset-top))}
 header.top .title{font-weight:700;font-size:17px;white-space:nowrap}
-header.top .mode{font-size:12px;opacity:.85;margin-left:auto;text-align:right}
-nav.side{display:flex;gap:4px}
-nav.side a{color:#dbe6f5;padding:6px 10px;border-radius:6px;font-size:14px}
+header.top .mode{font-size:12px;opacity:.9;margin-left:auto;text-align:right}
+nav.side{display:flex;gap:2px;flex-wrap:wrap}
+nav.side a{color:#dbe6f5;padding:6px 9px;border-radius:6px;font-size:14px}
 nav.side a.on{background:rgba(255,255,255,.16);color:#fff}
 nav.bottom{display:none}
-main{max-width:1180px;margin:0 auto;padding:16px}
+main{max-width:1200px;margin:0 auto;padding:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
 .card h2{font-size:16px;margin:0 0 10px}
-.card h3{font-size:14px;margin:14px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.card h3,.modal h3{font-size:13px;margin:16px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .grow{flex:1}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:10px;margin-bottom:14px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
 .tile .n{font-size:26px;font-weight:700}
 .tile .l{font-size:13px;color:var(--muted)}
-.tile.red{border-left:5px solid var(--red)}.tile.amber{border-left:5px solid var(--amber)}.tile.green{border-left:5px solid var(--green)}.tile.blue{border-left:5px solid var(--blue)}
+.tile.red{border-left:5px solid var(--red)}.tile.amber{border-left:5px solid var(--amber)}.tile.green{border-left:5px solid var(--green)}.tile.blue{border-left:5px solid var(--blue)}.tile.grey{border-left:5px solid #9aa3b0}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;background:#fafbfc}
 td.num,th.num{text-align:right;white-space:nowrap}
-tr.click{cursor:pointer}tr.click:hover{background:#f7f9fc}
+.nw{white-space:nowrap}
+tr.tot td{background:#fafbfc}
+tr.click,.click{cursor:pointer}tr.click:hover{background:#f7f9fc}
 .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
 .b-red{background:var(--redbg);color:var(--red)}.b-amber{background:var(--amberbg);color:var(--amber)}.b-green{background:var(--greenbg);color:var(--green)}.b-blue{background:var(--bluebg);color:var(--blue)}.b-grey{background:#eef0f3;color:var(--muted)}
-.btn{background:var(--brand2);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;white-space:nowrap}
+.btn{background:var(--brand2);color:#fff;border:0;border-radius:8px;padding:8px 14px;cursor:pointer;font-weight:600;white-space:nowrap;display:inline-block}
 .btn.sec{background:#fff;color:var(--brand2);border:1px solid #c9d4e3}
 .btn.danger{background:#fff;color:var(--red);border:1px solid #efc2bd}
 .btn.sm{padding:4px 10px;font-size:13px}
 .btn:disabled{opacity:.5;cursor:default}
-input[type=text],input[type=number],input[type=date],input[type=search],input[type=password],input[type=email],select,textarea{width:100%;padding:8px 10px;border:1px solid #cfd6e0;border-radius:8px;background:#fff}
-textarea{min-height:80px}
+input[type=text],input[type=number],input[type=date],input[type=month],input[type=search],input[type=password],input[type=email],select,textarea{width:100%;padding:8px 10px;border:1px solid #cfd6e0;border-radius:8px;background:#fff}
+textarea{min-height:70px;resize:vertical}
 label.f{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
 .kv{display:grid;grid-template-columns:200px 1fr;gap:4px 12px;font-size:14px}
-.kv div:nth-child(odd){color:var(--muted)}
-.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:-4px 0 12px;overflow-x:auto}
-.tabs a{padding:8px 12px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-weight:600;font-size:14px}
+.kv>div:nth-child(odd){color:var(--muted)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin:-4px 0 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tabs a{padding:8px 11px;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap;font-weight:600;font-size:14px}
 .tabs a.on{color:var(--brand2);border-color:var(--brand2)}
 .muted{color:var(--muted)}.small{font-size:13px}
-.checks li{margin:3px 0}
+.pre{white-space:pre-wrap}
+.checks{padding-left:18px;margin:0}.checks li{margin:3px 0}
 .chk-error{color:var(--red)}.chk-warn{color:var(--amber)}.chk-ok{color:var(--green)}
 .pipe{display:flex;flex-direction:column;gap:4px}
-.pipe .r{display:grid;grid-template-columns:150px 1fr 34px;gap:8px;align-items:center;font-size:13px}
+.pipe .r{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;font-size:13px}
 .pipe .bar{height:14px;background:var(--brand2);border-radius:3px;min-width:2px}
-.modal-bg{position:fixed;inset:0;background:rgba(20,30,45,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px}
-.modal{background:#fff;border-radius:12px;max-width:680px;width:100%;padding:18px 20px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:8px}
+.pgrid .lbl{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;margin-bottom:2px}
+.multi{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px}
+.xrow{display:block;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.xlist{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:0 8px}
+.progress{height:8px;background:#e8edf3;border-radius:4px;overflow:hidden;margin:8px 0}.progress div{height:100%;width:2%;background:var(--brand2);transition:width .3s}
+.modal-bg{position:fixed;inset:0;background:rgba(20,30,45,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 10px}
+.modal{background:#fff;border-radius:12px;max-width:700px;width:100%;padding:18px 20px}
+.modal.wide{max-width:980px}
 .modal h2{margin:0 0 6px;font-size:18px}
 .banner{padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:14px}
 .banner.warn{background:var(--amberbg);border:1px solid #f0d9a6}
 .banner.info{background:var(--bluebg);border:1px solid #bcd7f5}
-.banner.err{background:var(--redbg);border:1px solid #f1c3bd}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#22303f;color:#fff;padding:10px 16px;border-radius:8px;z-index:60;font-size:14px;max-width:90vw}
 .list-card{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;background:#fff}
-.hide-m{}
 .qr svg{width:220px;height:220px}
-.login{max-width:380px;margin:60px auto}
+.login{max-width:460px;margin:50px auto}
+.recovery{font:700 22px/1.4 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;background:#f5f7fa;border:2px dashed #9aa3b0;border-radius:8px;padding:14px;text-align:center;margin:12px 0}
+.stage-sel{width:auto!important;font-size:13px;padding:4px 6px!important}
+.scrollx{overflow-x:auto}
+@media (max-width:900px){ .pgrid{grid-template-columns:1fr} }
 @media (max-width:760px){
  nav.side{display:none}
  nav.bottom{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
- nav.bottom a{flex:1;text-align:center;padding:9px 2px 8px;font-size:12px;color:var(--muted);font-weight:600}
+ nav.bottom a{flex:1;text-align:center;padding:10px 2px 9px;font-size:12px;color:var(--muted);font-weight:600}
  nav.bottom a.on{color:var(--brand2)}
- main{padding:10px 10px 80px}
+ main{padding:10px 10px 84px}
  .grid2{grid-template-columns:1fr}
  .kv{grid-template-columns:1fr}
- .kv div:nth-child(odd){margin-top:6px;font-size:12px}
- .hide-m{display:none}
- .pipe .r{grid-template-columns:120px 1fr 30px}
+ .kv>div:nth-child(odd){margin-top:6px;font-size:12px}
+ .pipe .r{grid-template-columns:120px 1fr 34px}
  header.top .mode{font-size:11px}
  table.resp thead{display:none}
  table.resp tr{display:block;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;background:#fff;padding:6px 4px}
  table.resp td{display:flex;justify-content:space-between;gap:10px;border:0;padding:3px 8px;text-align:right}
  table.resp td::before{content:attr(data-l);color:var(--muted);font-size:12px;text-align:left}
- table.resp td.num{text-align:right}
+ .login{margin:20px auto}
 }
-@media print{header.top,nav,.noprint{display:none!important}main{max-width:none}}
+@media print{header.top,nav,.noprint,.btn{display:none!important}main{max-width:none}.card{border:0}}
 </style>
 </head>
 <body>
@@ -103,544 +115,15 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:8px 0 3px}
 <nav class="bottom" id="nav-bottom"></nav>
 <input type="file" id="file-open" accept=".json,application/json" style="display:none">
 <input type="file" id="file-import" accept=".json,application/json" style="display:none">
-<script src="lib/qrcode.js"></script>
-<script>
-"use strict";
-/* ===================== Constants ===================== */
-const APP_VERSION = "1.0.1";
-const SCHEMA = 1;
-const STAGES = ["SCN received","PH letter issued","Hearing","Replies received","Analysis","Findings / draft","With approver","Order issued","Served","Post-order","Closed"];
-const ORDER_STAGE = 7;
-const HEADS = ["IGST","CGST","SGST","UTGST","Cess"];
-const SECTIONS = ["73","74","74A","76","122","125","129","130","Other"];
-const ROLES = ["Main taxpayer","Co-noticee","Partner / Director (s.122(1A))","Person under s.122(3)","Transporter / Owner of goods","Other"];
-const DEFAULT_SETTINGS = {
-  sectionName: "Adjudication Section",
-  officers: [],
-  approvers: ["Assistant Commissioner","Deputy Commissioner","Joint Commissioner","Additional Commissioner"],
-  redDays: 60, amberDays: 120, bufferDays: 45,
-  yearsS73: 3, yearsS74: 5, monthsS74A: 12, maxExtS74A: 6, remandYears: 2,
-  annualReturnDue: {"2017-18":"2020-02-07","2018-19":"2020-12-31","2019-20":"2021-03-31","2020-21":"2022-02-28","2021-22":"2022-12-31","2022-23":"2023-12-31","2023-24":"2024-12-31","2024-25":"2025-12-31","2025-26":"2026-12-31"},
-  rulesVerified: false
-};
-function emptyDb(){ return {app:"AdjudicationDesk", schema:SCHEMA, rev:0, updatedAt:new Date().toISOString(), settings:JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), cases:[]}; }
-
-/* ===================== Helpers ===================== */
-const $ = s => document.querySelector(s);
-function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
-function num(v){ if(v===""||v==null) return null; const n=Number(String(v).replace(/,/g,"")); return isFinite(n)?n:null; }
-function inr(n){ if(n==null||n==="") return "–"; return "₹"+Math.round(Number(n)).toLocaleString("en-IN"); }
-function todayIso(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
-function fmtD(iso){ if(!iso) return "–"; const [y,m,d]=iso.split("-"); return d+"."+m+"."+y; }
-function isoToUTC(iso){ const [y,m,d]=iso.split("-").map(Number); return Date.UTC(y,m-1,d); }
-function utcToIso(t){ const d=new Date(t); return d.getUTCFullYear()+"-"+String(d.getUTCMonth()+1).padStart(2,"0")+"-"+String(d.getUTCDate()).padStart(2,"0"); }
-function addDays(iso,n){ return utcToIso(isoToUTC(iso)+n*864e5); }
-function addMonths(iso,m){ const [y,mo,d]=iso.split("-").map(Number); const base=new Date(Date.UTC(y,mo-1+m,1)); const last=new Date(Date.UTC(base.getUTCFullYear(),base.getUTCMonth()+1,0)).getUTCDate(); return utcToIso(Date.UTC(base.getUTCFullYear(),base.getUTCMonth(),Math.min(d,last))); }
-function daysBetween(a,b){ return Math.round((isoToUTC(b)-isoToUTC(a))/864e5); }
-function clone(o){ return JSON.parse(JSON.stringify(o)); }
-function toast(msg,ms){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),ms||2600); }
-function parseFys(s){ return String(s||"").split(/[,;\s]+/).map(x=>x.trim()).filter(Boolean).map(normFy).filter(Boolean); }
-function normFy(x){ const m=String(x).match(/(20\d\d)\s*[-\/]\s*(\d{2,4})/); if(!m) return null; const a=+m[1]; return a+"-"+String(a+1).slice(2); }
-function sum(arr,f){ return arr.reduce((s,x)=>s+(Number(f(x))||0),0); }
-const GSTIN_RE=/^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
-function gstinOk(g){ g=String(g||"").toUpperCase().trim(); if(!GSTIN_RE.test(g)) return false; const cs="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"; let t=0; for(let i=0;i<14;i++){ let v=cs.indexOf(g[i])*((i%2)+1); t+=Math.floor(v/36)+(v%36);} return cs[(36-(t%36))%36]===g[14]; }
-function me(){ try{ return localStorage.getItem("ad_user")||""; }catch(e){ return ""; } }
-function setMe(v){ try{ localStorage.setItem("ad_user",v); }catch(e){} }
-
-/* ===================== Storage: server mode ===================== */
-const ServerStore = {
-  mode:"server",
-  async status(){ const r=await fetch("api/status",{cache:"no-store"}); if(!r.ok) throw new Error("no server"); const j=await r.json(); if(j.app!=="AdjudicationDesk") throw new Error("no server"); return j; },
-  async load(){ const r=await fetch("api/db",{cache:"no-store"}); if(r.status===401) throw Object.assign(new Error("auth"),{auth:true}); return r.json(); },
-  async rev(){ const r=await fetch("api/rev",{cache:"no-store"}); if(r.status===401) throw Object.assign(new Error("auth"),{auth:true}); return (await r.json()).rev; },
-  async saveCase(c,baseRev){ const r=await fetch("api/case/"+encodeURIComponent(c.id),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({case:c,baseRev})}); if(r.status===409){ const j=await r.json(); throw Object.assign(new Error("conflict"),{conflict:true,current:j.current}); } if(!r.ok) throw new Error(await r.text()); return r.json(); },
-  async deleteCase(id,baseRev){ const r=await fetch("api/case/"+encodeURIComponent(id)+"?baseRev="+baseRev,{method:"DELETE"}); if(r.status===409) throw Object.assign(new Error("conflict"),{conflict:true}); if(!r.ok) throw new Error(await r.text()); return r.json(); },
-  async saveSettings(s,baseRev){ const r=await fetch("api/settings",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({settings:s,baseRev})}); if(r.status===409) throw Object.assign(new Error("conflict"),{conflict:true}); if(!r.ok) throw new Error(await r.text()); return r.json(); },
-  async login(pin){ const r=await fetch("api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin})}); if(!r.ok) throw new Error(await r.text()); },
-  async setup(pin){ const r=await fetch("api/setup",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({pin})}); if(!r.ok) throw new Error(await r.text()); },
-  async logout(){ await fetch("api/logout",{method:"POST"}); }
-};
-
-/* ===================== Storage: phone / file mode ===================== */
-const IDB = {
-  db:null,
-  open(){ return new Promise((res,rej)=>{ if(this.db) return res(this.db); const r=indexedDB.open("adjudication-desk",1); r.onupgradeneeded=()=>r.result.createObjectStore("kv"); r.onsuccess=()=>{this.db=r.result;res(this.db);}; r.onerror=()=>rej(r.error); }); },
-  async get(k){ const d=await this.open(); return new Promise((res,rej)=>{ const t=d.transaction("kv").objectStore("kv").get(k); t.onsuccess=()=>res(t.result); t.onerror=()=>rej(t.error); }); },
-  async set(k,v){ const d=await this.open(); return new Promise((res,rej)=>{ const t=d.transaction("kv","readwrite"); t.objectStore("kv").put(v,k); t.oncomplete=()=>res(); t.onerror=()=>rej(t.error); }); }
-};
-const FileStore = {
-  mode:"file", meta:{fileName:null, openedAt:null, savedAt:null, dirty:false, hasData:false},
-  async load(){ let db=null; try{ db=await IDB.get("db"); this.meta=Object.assign(this.meta,(await IDB.get("meta"))||{}); }catch(e){ console.warn(e); } if(!db){ db=emptyDb(); this.meta.hasData=false; } else this.meta.hasData=true; return db; },
-  async persist(db){ db.updatedAt=new Date().toISOString(); this.meta.dirty=true; this.meta.hasData=true; await IDB.set("db",db); await IDB.set("meta",this.meta); },
-  async saveCase(c,baseRev){ const db=state.db; const i=db.cases.findIndex(x=>x.id===c.id); if(i>=0 && (db.cases[i].rev||0)!==baseRev) throw Object.assign(new Error("conflict"),{conflict:true,current:db.cases[i]}); c.rev=(baseRev||0)+1; if(i>=0) db.cases[i]=c; else db.cases.push(c); db.rev++; await this.persist(db); return {case:c,rev:db.rev}; },
-  async deleteCase(id){ const db=state.db; db.cases=db.cases.filter(x=>x.id!==id); db.rev++; await this.persist(db); return {rev:db.rev}; },
-  async saveSettings(s){ state.db.settings=s; state.db.rev++; await this.persist(state.db); return {rev:state.db.rev}; },
-  async openFile(file){ const txt=await file.text(); let db; try{ db=JSON.parse(txt); }catch(e){ throw new Error("This file is not a database file (could not read it)."); } if(db.app!=="AdjudicationDesk"||!Array.isArray(db.cases)) throw new Error("This file is not an Adjudication Desk database."); db=migrate(db); this.meta={fileName:file.name, openedAt:new Date().toISOString(), savedAt:null, dirty:false, hasData:true}; await IDB.set("db",db); await IDB.set("meta",this.meta); return db; },
-  async saveToFile(db){
-    const blob=new Blob([JSON.stringify(db,null,1)],{type:"application/json"});
-    const name="db.json";
-    const file=new File([blob],name,{type:"application/json"});
-    let done=false;
-    if(navigator.canShare && navigator.canShare({files:[file]})){
-      try{ await navigator.share({files:[file],title:"Adjudication Desk database"}); done=true; }
-      catch(e){ if(e && e.name==="AbortError") return false; }
-    }
-    if(!done){ const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000); }
-    this.meta.dirty=false; this.meta.savedAt=new Date().toISOString(); await IDB.set("meta",this.meta); return true;
-  }
-};
-
-function migrate(db){
-  db.schema=db.schema||1;
-  if(db.schema>SCHEMA) throw new Error("This database was saved by a newer version of Adjudication Desk. Please use the newer version.");
-  db.settings=Object.assign(clone(DEFAULT_SETTINGS),db.settings||{});
-  db.settings.annualReturnDue=Object.assign({},DEFAULT_SETTINGS.annualReturnDue,(db.settings.annualReturnDue||{}));
-  db.cases=(db.cases||[]).map(normCase);
-  return db;
-}
-function normCase(c){
-  c=Object.assign({id:uid(),rev:0,scnNo:"",din:"",scnDate:"",receivedDate:"",fileNo:"",issuingAuthority:"",adjudicatingAuthority:"",section:"74",fys:"",issues:"",officer:"",limitationManual:"",extensionTo:"",stayDays:null,remandDate:"",rud:"",notes:"",noticees:[],demands:[],hearings:[],submissions:[],approvals:[],payments:[],log:[]},c);
-  ["noticees","demands","hearings","submissions","approvals","payments","log"].forEach(k=>{ if(!Array.isArray(c[k])) c[k]=[]; });
-  c.noticees.forEach(n=>{ if(n.stage==null) n.stage=0; if(!n.id) n.id=uid(); });
-  return c;
-}
-
-/* ===================== Domain logic ===================== */
-function limitation(c,s){
-  s=s||state.db.settings;
-  let date=null,basis="",warn="";
-  if(c.limitationManual){ date=c.limitationManual; basis="Entered manually"; }
-  else if(c.remandDate){ date=addMonths(c.remandDate,12*s.remandYears); basis=s.remandYears+" years from communication of remand direction (s.75(3))"; }
-  else if(c.section==="73"||c.section==="74"){
-    const fys=parseFys(c.fys).sort();
-    if(!fys.length){ warn="Enter the financial year(s) to calculate the limitation date."; }
-    else{
-      const fy=fys[0], due=s.annualReturnDue[fy];
-      if(!due) warn="Annual return due date for FY "+fy+" is not in Settings.";
-      else{ const yrs=c.section==="73"?s.yearsS73:s.yearsS74; date=addMonths(due,12*yrs); basis=yrs+" years from annual return due date for FY "+fy+" ("+fmtD(due)+"), s."+c.section+"(10)"; }
-      if(fys.some(f=>f>="2024-25")) warn="FY 2024-25 onwards falls under s.74A, not s."+c.section+".";
-    }
-  } else if(c.section==="74A"){
-    if(!c.scnDate) warn="Enter the SCN date to calculate the limitation date.";
-    else{ date=addMonths(c.scnDate,s.monthsS74A); basis=s.monthsS74A+" months from SCN date, s.74A(7)";
-      if(c.extensionTo){ const max=addMonths(c.scnDate,s.monthsS74A+s.maxExtS74A); if(c.extensionTo>max) warn="Extension goes beyond the maximum "+s.maxExtS74A+" months."; date=c.extensionTo; basis+=", extended to "+fmtD(c.extensionTo); } }
-  } else { warn="No statutory formula for s."+c.section+". Enter the limitation date manually."; }
-  if(date && num(c.stayDays)){ date=addDays(date,num(c.stayDays)); basis+=" + "+num(c.stayDays)+" days of stay excluded (s.75(1))"; }
-  let days=date?daysBetween(todayIso(),date):null;
-  return {date,basis,warn,days,target:date?addDays(date,-s.bufferDays):null};
-}
-function caseStage(c){ if(!c.noticees.length) return 0; return Math.min(...c.noticees.map(n=>Number(n.stage)||0)); }
-function isDisposed(c){ return c.noticees.length>0 && c.noticees.every(n=>(Number(n.stage)||0)>=ORDER_STAGE); }
-function disposedOn(c){ const ds=c.noticees.map(n=>n.orderDate).filter(Boolean).sort(); return ds.length?ds[ds.length-1]:null; }
-function rag(c){ if(isDisposed(c)) return "done"; const L=limitation(c); if(L.days==null) return "unknown"; const s=state.db.settings; if(L.days<0) return "lapsed"; if(L.days<=s.redDays) return "red"; if(L.days<=s.amberDays) return "amber"; return "green"; }
-function ragBadge(c){ const r=rag(c), L=limitation(c);
-  if(r==="done") return '<span class="badge b-grey">Disposed</span>';
-  if(r==="unknown") return '<span class="badge b-grey">Limitation?</span>';
-  if(r==="lapsed") return '<span class="badge b-red">Time-barred '+(-L.days)+'d ago</span>';
-  const cls={red:"b-red",amber:"b-amber",green:"b-green"}[r];
-  return '<span class="badge '+cls+'">'+L.days+' days left</span>'; }
-function noticeeName(c,id){ if(id==="ALL") return "All noticees"; const n=c.noticees.find(x=>x.id===id); return n?n.name:"(removed)"; }
-function demandTotals(c,filter){ const ds=c.demands.filter(filter||(()=>true)); return {tax:sum(ds,d=>d.tax),interest:sum(ds,d=>d.interest),penalty:sum(ds,d=>d.penalty),confTax:sum(ds,d=>d.confTax),confInterest:sum(ds,d=>d.confInterest),confPenalty:sum(ds,d=>d.confPenalty)}; }
-function adjournments(c,nid){ return c.hearings.filter(h=>(h.noticeeId===nid||h.noticeeId==="ALL") && h.status==="Adjourned at noticee's request").length; }
-function checks(c){
-  const out=[]; const L=limitation(c);
-  if(L.warn) out.push({l:"warn",t:L.warn});
-  if(!c.din) out.push({l:"warn",t:"DIN of the SCN not entered."});
-  if(!c.noticees.length) out.push({l:"error",t:"No noticee added."});
-  c.noticees.forEach(n=>{
-    if(n.gstin && !gstinOk(n.gstin)) out.push({l:"warn",t:n.name+": GSTIN "+n.gstin+" fails the check-digit test. Check for OCR or typing errors (O/0, I/1)."});
-    const offered=c.hearings.some(h=>h.noticeeId===n.id||h.noticeeId==="ALL");
-    if(!offered && n.stage<ORDER_STAGE) out.push({l:n.stage>=5?"error":"warn",t:n.name+": no personal hearing offered yet (s.75(4))."});
-    const adj=adjournments(c,n.id); if(adj>3) out.push({l:"error",t:n.name+": "+adj+" adjournments granted at the noticee's request; s.75(5) allows not more than three."}); else if(adj===3) out.push({l:"warn",t:n.name+": three adjournments already granted; no further adjournment under s.75(5)."});
-    HEADS.forEach(h=>{ const T=demandTotals(c,d=>d.noticeeId===n.id&&d.head===h); if(T.confTax>T.tax+0.5) out.push({l:"error",t:n.name+" ("+h+"): confirmed tax "+inr(T.confTax)+" exceeds tax proposed "+inr(T.tax)+" (s.75(7))."}); if(T.confPenalty>T.penalty+0.5 && T.penalty>0) out.push({l:"error",t:n.name+" ("+h+"): confirmed penalty exceeds penalty proposed (s.75(7))."}); });
-    if(n.stage>=ORDER_STAGE && !n.orderDate) out.push({l:"warn",t:n.name+": stage is 'Order issued' but the order date is blank."});
-    if(n.stage>=ORDER_STAGE && !n.drc07Arn) out.push({l:"warn",t:n.name+": DRC-07 reference not entered."});
-  });
-  const pend=c.demands.filter(d=>(d.decision||"Pending")==="Pending");
-  if(c.noticees.some(n=>n.stage>=5) && pend.length) out.push({l:"warn",t:pend.length+" demand row(s) still have no decision recorded."});
-  if(!out.length) out.push({l:"ok",t:"No problems found."});
-  return out;
-}
-
-/* ===================== State & routing ===================== */
-const state={store:null,db:null,status:null,route:{},officerFilter:"",search:"",filterRag:"",filterStage:"",polling:null};
-function go(h){ location.hash=h; }
-function parseRoute(){ const h=location.hash.replace(/^#\/?/,""); const p=h.split("/"); return {view:p[0]||"dash",id:p[1]?decodeURIComponent(p[1]):null,tab:p[2]||"overview"}; }
-window.addEventListener("hashchange",()=>render());
-
-const NAV=[["dash","Dashboard"],["cases","Cases"],["calendar","Calendar"],["data","Data & phone"],["settings","Settings"]];
-function renderNav(){ const v=state.route.view==="case"?"cases":state.route.view;
-  $("#nav-side").innerHTML=NAV.map(([k,l])=>'<a href="#/'+k+'" class="'+(v===k?"on":"")+'">'+l+'</a>').join("");
-  $("#nav-bottom").innerHTML=NAV.map(([k,l])=>'<a href="#/'+k+'" class="'+(v===k?"on":"")+'">'+l.replace(" & phone","")+'</a>').join("");
-  let m="";
-  if(state.store===ServerStore) m="Live on Wi-Fi · "+esc(me()||"no name set");
-  else { const M=FileStore.meta; m="Phone mode · "+(M.hasData?(M.dirty?"<b>unsaved changes</b>":"saved"):"no database open"); }
-  $("#mode-line").innerHTML=m+'<br><span style="opacity:.7">v'+APP_VERSION+'</span>';
-}
-
-/* ===================== Saving wrappers ===================== */
-async function saveCase(c,what){
-  const old=state.db.cases.find(x=>x.id===c.id);
-  const baseRev=old?(old.rev||0):0;
-  c.log=c.log||[]; c.log.push({at:new Date().toISOString(),by:me()||"?",what:what||"Updated"});
-  if(c.log.length>500) c.log=c.log.slice(-500);
-  try{
-    const r=await state.store.saveCase(c,baseRev);
-    if(state.store===ServerStore){ const i=state.db.cases.findIndex(x=>x.id===c.id); if(i>=0) state.db.cases[i]=r.case; else state.db.cases.push(r.case); state.db.rev=r.rev; }
-    render(); return true;
-  }catch(e){
-    if(e.conflict){ alert("This case was changed on another device a moment ago. The latest version has been loaded; please make your change again."); await reload(); return false; }
-    if(e.auth){ showLogin(); return false; }
-    alert("Could not save: "+e.message); return false;
-  }
-}
-async function saveSettings(s){
-  try{ const r=await state.store.saveSettings(s,state.db.rev); state.db.settings=s; if(r&&r.rev) state.db.rev=r.rev; render(); toast("Settings saved"); }
-  catch(e){ if(e.conflict){ alert("Settings were changed on another device. Reloaded; please try again."); await reload(); } else alert("Could not save: "+e.message); }
-}
-async function reload(){ try{ state.db=migrate(await state.store.load()); render(); }catch(e){ if(e.auth) showLogin(); else console.error(e); } }
-
-/* ===================== Generic modal form ===================== */
-function fieldHtml(f,val){
-  const id="f_"+f.k; const v=val==null?"":val;
-  let inp;
-  if(f.type==="select") inp='<select id="'+id+'" name="'+f.k+'">'+(f.blank?'<option value=""></option>':'')+f.options.map(o=>{ const ov=Array.isArray(o)?o[0]:o, ol=Array.isArray(o)?o[1]:o; return '<option value="'+esc(ov)+'"'+(String(ov)===String(v)?" selected":"")+'>'+esc(ol)+'</option>'; }).join("")+'</select>';
-  else if(f.type==="textarea") inp='<textarea id="'+id+'" name="'+f.k+'">'+esc(v)+'</textarea>';
-  else inp='<input id="'+id+'" name="'+f.k+'" type="'+(f.type==="number"?"text":(f.type||"text"))+'" '+(f.type==="number"?'inputmode="decimal"':'')+' value="'+esc(v)+'" '+(f.ph?'placeholder="'+esc(f.ph)+'"':'')+'>';
-  return '<div style="'+(f.full||f.type==="textarea"?"grid-column:1/-1":"")+'"><label class="f" for="'+id+'">'+esc(f.label)+'</label>'+inp+(f.help?'<div class="small muted">'+esc(f.help)+'</div>':'')+'</div>';
-}
-function openForm(title,spec,obj,onSave,opts){
-  opts=opts||{};
-  const bg=document.createElement("div"); bg.className="modal-bg";
-  bg.innerHTML='<form class="modal"><h2>'+esc(title)+'</h2>'+(opts.intro?'<p class="small muted">'+opts.intro+'</p>':'')+'<div class="grid2">'+spec.map(f=>fieldHtml(f,obj[f.k])).join("")+'</div><div class="row" style="margin-top:16px"><button class="btn" type="submit">Save</button><button class="btn sec" type="button" data-x>Cancel</button>'+(opts.onDelete?'<span class="grow"></span><button class="btn danger" type="button" data-del>Delete</button>':'')+'</div></form>';
-  document.body.appendChild(bg);
-  const form=bg.querySelector("form");
-  const first=form.querySelector("input,select,textarea"); if(first&&window.innerWidth>760) first.focus();
-  bg.querySelector("[data-x]").onclick=()=>bg.remove();
-  if(opts.onDelete) bg.querySelector("[data-del]").onclick=async()=>{ if(confirm("Delete this entry? This cannot be undone.")){ bg.remove(); await opts.onDelete(); } };
-  form.onsubmit=async ev=>{ ev.preventDefault(); const out=Object.assign({},obj); spec.forEach(f=>{ const el=form.elements[f.k]; let v=el.value; if(f.type==="number") v=num(v); else if(typeof v==="string") v=v.trim(); if(f.upper&&v) v=v.toUpperCase(); out[f.k]=v; }); if(opts.validate){ const err=opts.validate(out); if(err){ alert(err); return; } } bg.remove(); await onSave(out); };
-}
-const officerOpts=()=>state.db.settings.officers.map(o=>[o.name,o.name+(o.designation?" ("+o.designation+")":"")]);
-const noticeeOpts=(c,all)=>(all?[["ALL","All noticees"]]:[]).concat(c.noticees.map(n=>[n.id,n.name]));
-const SPEC={
-  caseMain:()=>[
-    {k:"scnNo",label:"SCN number"},{k:"din",label:"DIN",upper:true},
-    {k:"scnDate",label:"SCN date",type:"date"},{k:"receivedDate",label:"Received in section on",type:"date"},
-    {k:"section",label:"Section invoked",type:"select",options:SECTIONS},{k:"fys",label:"Financial year(s)",ph:"2020-21, 2021-22"},
-    {k:"issues",label:"Issues (short tags)",ph:"Fake ITC, 2A/2B mismatch",full:true},
-    {k:"officer",label:"Officer handling",type:"select",blank:true,options:officerOpts()},{k:"fileNo",label:"File number"},
-    {k:"issuingAuthority",label:"Issued by"},{k:"adjudicatingAuthority",label:"Adjudicating authority"},
-    {k:"rud",label:"RUDs (one per line)",type:"textarea",ph:"RUD-1: Letter of CGST Raigad dt 21.12.2021"},
-    {k:"notes",label:"Notes",type:"textarea"}],
-  caseLimit:()=>[
-    {k:"limitationManual",label:"Limitation date (manual override)",type:"date",help:"Leave blank to calculate automatically."},
-    {k:"extensionTo",label:"s.74A: period extended to",type:"date"},
-    {k:"stayDays",label:"Days of stay to exclude (s.75(1))",type:"number"},
-    {k:"remandDate",label:"Remand: direction communicated on",type:"date"}],
-  noticee:()=>[
-    {k:"name",label:"Name of noticee",full:true},{k:"gstin",label:"GSTIN / PAN",upper:true},{k:"role",label:"Role",type:"select",options:ROLES},
-    {k:"address",label:"Address",full:true},{k:"email",label:"Email"},{k:"phone",label:"Phone"},
-    {k:"representative",label:"Authorised representative"},{k:"stage",label:"Stage",type:"select",options:STAGES.map((s,i)=>[i,s])},
-    {k:"replyDue",label:"Reply due on",type:"date"},{k:"orderNo",label:"Order (OIO) number"},
-    {k:"orderDin",label:"Order DIN",upper:true},{k:"orderDate",label:"Order date",type:"date"},
-    {k:"drc07Arn",label:"DRC-07 reference / ARN"},{k:"uploadDate",label:"Uploaded on portal on",type:"date"},
-    {k:"servedDate",label:"Served on",type:"date"},{k:"postOrder",label:"Post-order status",ph:"Appeal filed / rectification / recovery"}],
-  demand:c=>[
-    {k:"noticeeId",label:"Noticee",type:"select",options:noticeeOpts(c)},{k:"scnPara",label:"SCN para",ph:"8(i)"},
-    {k:"issue",label:"Issue",full:true},{k:"fy",label:"Financial year",ph:"2020-21"},{k:"head",label:"Tax head",type:"select",options:HEADS},
-    {k:"section",label:"Demand under section",ph:"74(1)"},{k:"penaltySection",label:"Penalty under section",ph:"74(1) r/w 122(2)(b)"},
-    {k:"tax",label:"Tax proposed (₹)",type:"number"},{k:"interest",label:"Interest proposed (₹, blank = as applicable)",type:"number"},
-    {k:"penalty",label:"Penalty proposed (₹)",type:"number"},{k:"decision",label:"Decision",type:"select",options:["Pending","Confirmed","Partly confirmed","Dropped"]},
-    {k:"confTax",label:"Tax confirmed (₹)",type:"number"},{k:"confInterest",label:"Interest confirmed (₹)",type:"number"},
-    {k:"confPenalty",label:"Penalty confirmed (₹)",type:"number"}],
-  hearing:c=>[
-    {k:"noticeeId",label:"For",type:"select",options:noticeeOpts(c,true)},{k:"letterDate",label:"PH letter dated",type:"date"},
-    {k:"date",label:"Hearing date",type:"date"},{k:"time",label:"Time",ph:"11:00"},
-    {k:"mode",label:"Mode",type:"select",options:["Physical","Virtual"]},
-    {k:"status",label:"Outcome",type:"select",options:["Fixed","Attended","Adjourned at noticee's request","Adjourned by department","Not attended"]},
-    {k:"attendees",label:"Who appeared",full:true},{k:"notes",label:"Record of hearing / notes",type:"textarea"}],
-  submission:c=>[
-    {k:"noticeeId",label:"From",type:"select",options:noticeeOpts(c,true)},{k:"date",label:"Received on",type:"date"},
-    {k:"type",label:"Type",type:"select",options:["DRC-06 reply","Written submission","Additional submission","Documents / evidence","Submission at hearing","Other"]},
-    {k:"pages",label:"Pages",type:"number"},{k:"summary",label:"Summary of main points",type:"textarea"}],
-  approval:()=>[
-    {k:"submittedOn",label:"Submitted on",type:"date"},{k:"to",label:"Submitted to",type:"select",options:state.db.settings.approvers},
-    {k:"status",label:"Status",type:"select",options:["Pending","Returned with remarks","Approved"]},{k:"decidedOn",label:"Returned / approved on",type:"date"},
-    {k:"remarks",label:"Remarks",type:"textarea"}],
-  payment:c=>[
-    {k:"noticeeId",label:"Paid by",type:"select",options:noticeeOpts(c)},{k:"date",label:"Date",type:"date"},
-    {k:"form",label:"Mode",type:"select",options:["DRC-03","Cash ledger","Credit ledger","Other"]},{k:"arn",label:"ARN / reference"},
-    {k:"tax",label:"Tax (₹)",type:"number"},{k:"interest",label:"Interest (₹)",type:"number"},{k:"penalty",label:"Penalty (₹)",type:"number"}]
-};
-function getCase(id){ return state.db.cases.find(c=>c.id===id); }
-async function editSub(caseId,key,specName,itemId,label){
-  const c=clone(getCase(caseId)); const list=c[key];
-  const item=itemId?list.find(x=>x.id===itemId):{id:uid()};
-  if(specName==="demand" && !itemId && c.noticees[0]) item.noticeeId=c.noticees[0].id, item.decision="Pending";
-  if(specName==="hearing" && !itemId) item.noticeeId="ALL", item.status="Fixed", item.mode="Physical";
-  if(specName==="noticee" && !itemId) item.stage=0, item.role=c.noticees.length?"Co-noticee":"Main taxpayer";
-  const spec=SPEC[specName](c);
-  openForm((itemId?"Edit ":"Add ")+label,spec,item,async out=>{
-    if(specName==="noticee") out.stage=Number(out.stage)||0;
-    const i=list.findIndex(x=>x.id===out.id); if(i>=0) list[i]=out; else list.push(out);
-    await saveCase(c,(itemId?"Edited ":"Added ")+label.toLowerCase()+(out.name?": "+out.name:""));
-  },{onDelete:itemId?async()=>{ c[key]=list.filter(x=>x.id!==itemId); if(key==="noticees"){ c.demands=c.demands.filter(d=>d.noticeeId!==itemId); } await saveCase(c,"Deleted "+label.toLowerCase()); }:null,
-    validate:specName==="noticee"?(o=>!o.name?"Enter the noticee's name.":null):null});
-}
-
-/* ===================== Views ===================== */
-function visibleCases(){ return state.db.cases.filter(c=>!state.officerFilter||c.officer===state.officerFilter); }
-function officerFilterHtml(){ const o=state.db.settings.officers; if(!o.length) return ""; return '<select id="officer-filter" style="width:auto"><option value="">Whole section</option>'+o.map(x=>'<option'+(x.name===state.officerFilter?" selected":"")+'>'+esc(x.name)+'</option>').join("")+'</select>'; }
-
-function viewDash(){
-  const cs=visibleCases(), pend=cs.filter(c=>!isDisposed(c)), t=todayIso(), s=state.db.settings;
-  const R=k=>pend.filter(c=>rag(c)===k).length;
-  const next7=[]; cs.forEach(c=>c.hearings.forEach(h=>{ if(h.date&&h.date>=t&&h.date<=addDays(t,7)&&h.status==="Fixed") next7.push({c,h}); }));
-  const withApprover=pend.filter(c=>c.approvals.some(a=>a.status==="Pending")).length;
-  const approvedNotUp=pend.filter(c=>c.approvals.some(a=>a.status==="Approved")).length;
-  const month=t.slice(0,7); const dispM=cs.filter(c=>isDisposed(c)&&(disposedOn(c)||"").startsWith(month)).length;
-  const prop=sum(pend,c=>demandTotals(c).tax), conf=sum(cs.filter(isDisposed),c=>demandTotals(c).confTax);
-  const urgent=pend.map(c=>({c,L:limitation(c)})).sort((a,b)=>(a.L.days==null?1e9:a.L.days)-(b.L.days==null?1e9:b.L.days)).slice(0,10);
-  const stageCounts=STAGES.slice(0,ORDER_STAGE).map((n,i)=>pend.filter(c=>caseStage(c)===i).length); const maxSC=Math.max(1,...stageCounts);
-  const tile=(n,l,cls,href)=>'<div class="tile '+cls+'" onclick="go(\''+href+'\')"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>';
-  return '<div class="row" style="margin-bottom:10px"><h1 style="font-size:20px;margin:0" class="grow">'+esc(s.sectionName)+'</h1>'+officerFilterHtml()+'<button class="btn" onclick="newCase()">+ New SCN</button></div>'+
-  (s.rulesVerified?'':'<div class="banner warn">The limitation rules and annual-return due dates in Settings are defaults. Verify them against the Act and notifications, then tick "verified" in Settings.</div>')+
-  '<div class="tiles">'+tile(pend.length,"SCNs pending","blue","#/cases")+tile(R("lapsed")+R("red"),"Under "+s.redDays+" days or time-barred","red","#/cases?rag=red")+tile(R("amber"),s.redDays+"–"+s.amberDays+" days left","amber","#/cases?rag=amber")+tile(R("green"),"More than "+s.amberDays+" days","green","#/cases?rag=green")+
-  tile(next7.length,"Hearings in next 7 days","blue","#/calendar")+tile(withApprover,"With approving officer","blue","#/cases")+tile(approvedNotUp,"Approved, not yet issued","amber","#/cases")+tile(dispM,"Disposed this month","green","#/cases?rag=done")+'</div>'+
-  '<div class="row" style="align-items:stretch"><div class="card grow" style="min-width:300px"><h2>Next to go time-barred</h2>'+
-  (urgent.length?'<table class="resp"><thead><tr><th>SCN</th><th>Noticee</th><th class="num">Tax proposed</th><th>Stage</th><th>Limitation</th></tr></thead><tbody>'+urgent.map(({c,L})=>'<tr class="click" onclick="go(\'#/case/'+c.id+'\')"><td data-l="SCN">'+esc(c.scnNo||"(no number)")+'</td><td data-l="Noticee">'+esc((c.noticees[0]||{}).name||"–")+(c.noticees.length>1?' <span class="muted">+'+(c.noticees.length-1)+'</span>':'')+'</td><td data-l="Tax" class="num">'+inr(demandTotals(c).tax)+'</td><td data-l="Stage">'+esc(STAGES[caseStage(c)])+'</td><td data-l="Limitation">'+fmtD(L.date)+' '+ragBadge(c)+'</td></tr>').join("")+'</tbody></table>':'<p class="muted">No pending SCNs.</p>')+'</div>'+
-  '<div class="card" style="min-width:280px;flex:0 1 380px"><h2>Pending SCNs by stage</h2><div class="pipe">'+stageCounts.map((n,i)=>'<div class="r"><span>'+STAGES[i]+'</span><div><div class="bar" style="width:'+(n/maxSC*100)+'%"></div></div><b>'+n+'</b></div>').join("")+'</div>'+
-  '<h3>Amounts</h3><div class="kv"><div>Tax proposed (pending)</div><div><b>'+inr(prop)+'</b></div><div>Tax confirmed (disposed)</div><div><b>'+inr(conf)+'</b></div></div>'+
-  '<h3>Hearings in next 7 days</h3>'+(next7.length?next7.sort((a,b)=>a.h.date.localeCompare(b.h.date)).map(({c,h})=>'<div class="small"><a href="#/case/'+c.id+'/hearings">'+fmtD(h.date)+(h.time?" "+esc(h.time):"")+' · '+esc(c.scnNo)+' · '+esc(noticeeName(c,h.noticeeId))+'</a></div>').join(""):'<p class="muted small">None.</p>')+'</div></div>';
-}
-
-function viewCases(){
-  const q=(state.search||"").toLowerCase(); const t=todayIso();
-  let cs=visibleCases().filter(c=>{
-    if(q){ const hay=[c.scnNo,c.din,c.fileNo,c.issues,c.fys].concat(c.noticees.map(n=>n.name+" "+n.gstin)).join(" ").toLowerCase(); if(!hay.includes(q)) return false; }
-    if(state.filterRag){ const r=rag(c); if(state.filterRag==="red"){ if(!(r==="red"||r==="lapsed")) return false; } else if(r!==state.filterRag) return false; }
-    else if(isDisposed(c)) return false;
-    if(state.filterStage!==""&&String(caseStage(c))!==state.filterStage) return false;
-    return true; });
-  cs.sort((a,b)=>{ const A=limitation(a).days, B=limitation(b).days; return (isDisposed(a)-isDisposed(b))||((A==null?1e9:A)-(B==null?1e9:B)); });
-  return '<div class="row" style="margin-bottom:10px"><h1 style="font-size:20px;margin:0" class="grow">Cases</h1><button class="btn" onclick="newCase()">+ New SCN</button></div>'+
-  '<div class="card"><div class="row"><input type="search" id="q" placeholder="Search SCN no., DIN, noticee, GSTIN, issue" value="'+esc(state.search)+'" class="grow" style="min-width:220px;flex:1">'+officerFilterHtml()+
-  '<select id="f-rag" style="width:auto"><option value="">Pending (all)</option>'+[["red","Red: under "+state.db.settings.redDays+" days / barred"],["amber","Amber"],["green","Green"],["unknown","Limitation not set"],["done","Disposed"]].map(([v,l])=>'<option value="'+v+'"'+(state.filterRag===v?" selected":"")+'>'+l+'</option>').join("")+'</select>'+
-  '<select id="f-stage" style="width:auto"><option value="">Any stage</option>'+STAGES.map((s,i)=>'<option value="'+i+'"'+(state.filterStage===String(i)?" selected":"")+'>'+s+'</option>').join("")+'</select></div></div>'+
-  '<div class="card">'+(cs.length?'<table class="resp"><thead><tr><th>SCN no. / date</th><th>Noticee(s)</th><th>Section</th><th class="num">Tax proposed</th><th>Stage</th><th>Officer</th><th>Limitation</th></tr></thead><tbody>'+
-  cs.map(c=>{ const L=limitation(c); return '<tr class="click" onclick="go(\'#/case/'+c.id+'\')"><td data-l="SCN"><b>'+esc(c.scnNo||"(no number)")+'</b><br><span class="muted small">'+fmtD(c.scnDate)+'</span></td><td data-l="Noticee">'+esc((c.noticees[0]||{}).name||"–")+(c.noticees.length>1?' <span class="muted">+'+(c.noticees.length-1)+' more</span>':'')+'</td><td data-l="Section">'+esc(c.section)+'</td><td data-l="Tax" class="num">'+inr(demandTotals(c).tax)+'</td><td data-l="Stage">'+esc(STAGES[caseStage(c)])+'</td><td data-l="Officer">'+esc(c.officer||"–")+'</td><td data-l="Limitation">'+fmtD(L.date)+'<br>'+ragBadge(c)+'</td></tr>'; }).join("")+'</tbody></table>':'<p class="muted">No cases match. '+(state.db.cases.length?'':'Add your first SCN with "+ New SCN", or import a file under Data &amp; phone.')+'</p>')+'</div>';
-}
-
-function viewCase(){
-  const c=getCase(state.route.id); if(!c) return '<div class="card">Case not found. <a href="#/cases">Back to cases</a></div>';
-  const L=limitation(c), tab=state.route.tab, T=demandTotals(c);
-  const tabs=[["overview","Overview"],["noticees","Noticees ("+c.noticees.length+")"],["demand","Demand"],["hearings","Hearings ("+c.hearings.length+")"],["replies","Replies ("+c.submissions.length+")"],["order","Approval & order"],["log","History"]];
-  let body="";
-  if(tab==="overview"){
-    const ch=checks(c);
-    body='<div class="row" style="align-items:stretch"><div class="card grow" style="min-width:300px"><div class="row"><h2 class="grow">SCN details</h2><button class="btn sec sm" onclick="editCaseMain(\''+c.id+'\')">Edit</button></div><div class="kv">'+
-    [["SCN number",c.scnNo],["DIN",c.din],["SCN date",fmtD(c.scnDate)],["Received on",fmtD(c.receivedDate)],["Section",c.section],["Financial year(s)",c.fys],["Issues",c.issues],["Officer",c.officer],["File no.",c.fileNo],["Issued by",c.issuingAuthority],["Adjudicating authority",c.adjudicatingAuthority]].map(([k,v])=>'<div>'+k+'</div><div>'+esc(v||"–")+'</div>').join("")+'</div>'+
-    (c.rud?'<h3>RUDs</h3><div class="small" style="white-space:pre-wrap">'+esc(c.rud)+'</div>':'')+(c.notes?'<h3>Notes</h3><div class="small" style="white-space:pre-wrap">'+esc(c.notes)+'</div>':'')+'</div>'+
-    '<div style="flex:0 1 400px;min-width:280px"><div class="card"><div class="row"><h2 class="grow">Limitation</h2><button class="btn sec sm" onclick="editCaseLimit(\''+c.id+'\')">Adjust</button></div><div style="font-size:22px;font-weight:700">'+fmtD(L.date)+'</div><div>'+ragBadge(c)+'</div><p class="small muted">'+esc(L.basis||"")+'</p>'+(L.target?'<div class="small">Internal target: <b>'+fmtD(L.target)+'</b> ('+state.db.settings.bufferDays+' days before)</div>':'')+(L.warn?'<div class="small chk-warn" style="margin-top:6px">'+esc(L.warn)+'</div>':'')+'</div>'+
-    '<div class="card"><h2>Checks</h2><ul class="checks small" style="padding-left:18px;margin:0">'+ch.map(x=>'<li class="chk-'+x.l+'">'+esc(x.t)+'</li>').join("")+'</ul></div></div></div>'+
-    '<div class="card"><h2>Demand summary</h2>'+headTable(c)+'</div>'+
-    '<div class="card"><h2>Noticees</h2>'+c.noticees.map(n=>'<div class="row small" style="padding:4px 0;border-bottom:1px solid var(--line)"><span class="grow"><b>'+esc(n.name)+'</b> <span class="muted">'+esc(n.role||"")+'</span></span>'+stageSelect(c,n)+'</div>').join("")+(c.noticees.length?'':'<p class="muted">No noticee yet.</p>')+'<div style="margin-top:8px"><button class="btn sec sm" onclick="editSub(\''+c.id+'\',\'noticees\',\'noticee\',null,\'Noticee\')">+ Add noticee</button></div></div>';
-  } else if(tab==="noticees"){
-    body='<div class="row" style="margin-bottom:8px"><span class="grow muted small">Each noticee has its own stage, hearing, reply and order.</span><button class="btn sm" onclick="editSub(\''+c.id+'\',\'noticees\',\'noticee\',null,\'Noticee\')">+ Add noticee</button></div>'+
-    c.noticees.map(n=>{ const NT=demandTotals(c,d=>d.noticeeId===n.id); return '<div class="list-card"><div class="row"><b class="grow">'+esc(n.name)+'</b>'+stageSelect(c,n)+'<button class="btn sec sm" onclick="editSub(\''+c.id+'\',\'noticees\',\'noticee\',\''+n.id+'\',\'Noticee\')">Edit</button></div><div class="kv small" style="margin-top:6px">'+
-      [["Role",n.role],["GSTIN / PAN",(n.gstin||"–")+(n.gstin?(gstinOk(n.gstin)?" ✓":" ⚠ check digit fails"):"")],["Address",n.address],["Contact",[n.email,n.phone].filter(Boolean).join(" · ")],["Representative",n.representative],["Reply due",fmtD(n.replyDue)],["Tax / penalty proposed",inr(NT.tax)+" / "+inr(NT.penalty)],["Adjournments at request",adjournments(c,n.id)+" of 3"],["Order",[n.orderNo,n.orderDate?fmtD(n.orderDate):"",n.orderDin].filter(Boolean).join(" · ")],["DRC-07 / upload",[n.drc07Arn,n.uploadDate?fmtD(n.uploadDate):""].filter(Boolean).join(" · ")],["Served on",fmtD(n.servedDate)],["Post-order",n.postOrder]].map(([k,v])=>'<div>'+k+'</div><div>'+esc(v||"–")+'</div>').join("")+'</div></div>'; }).join("")+(c.noticees.length?'':'<div class="card muted">No noticee yet.</div>');
-  } else if(tab==="demand"){
-    body='<div class="row" style="margin-bottom:8px"><span class="grow muted small">One row per issue, period, tax head and noticee.</span><button class="btn sm" onclick="editSub(\''+c.id+'\',\'demands\',\'demand\',null,\'Demand row\')"'+(c.noticees.length?'':' disabled')+'>+ Add demand row</button></div>'+
-    '<div class="card"><h2>By tax head</h2>'+headTable(c)+'</div>'+
-    c.noticees.map(n=>{ const ds=c.demands.filter(d=>d.noticeeId===n.id); return '<div class="card"><h2>'+esc(n.name)+'</h2>'+(ds.length?'<table class="resp"><thead><tr><th>Para</th><th>Issue</th><th>FY</th><th>Head</th><th class="num">Tax</th><th class="num">Interest</th><th class="num">Penalty</th><th>Decision</th><th class="num">Tax confirmed</th></tr></thead><tbody>'+
-      ds.map(d=>'<tr class="click" onclick="editSub(\''+c.id+'\',\'demands\',\'demand\',\''+d.id+'\',\'Demand row\')"><td data-l="Para">'+esc(d.scnPara||"–")+'</td><td data-l="Issue">'+esc(d.issue||"–")+'<div class="small muted">'+esc([d.section&&("s."+d.section),d.penaltySection&&("penalty s."+d.penaltySection)].filter(Boolean).join(" · "))+'</div></td><td data-l="FY" style="white-space:nowrap">'+esc(d.fy||"–")+'</td><td data-l="Head">'+esc(d.head)+'</td><td data-l="Tax" class="num">'+inr(d.tax)+'</td><td data-l="Interest" class="num">'+(d.interest==null?'<span class="muted small">as applicable</span>':inr(d.interest))+'</td><td data-l="Penalty" class="num">'+inr(d.penalty)+'</td><td data-l="Decision">'+decisionBadge(d.decision)+'</td><td data-l="Confirmed" class="num">'+(d.confTax==null?"–":inr(d.confTax))+'</td></tr>').join("")+
-      (()=>{ const X=demandTotals(c,d=>d.noticeeId===n.id); return '<tr><td></td><td><b>Total</b></td><td></td><td></td><td class="num" data-l="Total tax"><b>'+inr(X.tax)+'</b></td><td class="num" data-l="Total interest">'+(X.interest?inr(X.interest):"–")+'</td><td class="num" data-l="Total penalty"><b>'+inr(X.penalty)+'</b></td><td></td><td class="num" data-l="Total confirmed"><b>'+inr(X.confTax)+'</b></td></tr>'; })()+'</tbody></table>':'<p class="muted small">No demand rows for this noticee.</p>')+'</div>'; }).join("");
-  } else if(tab==="hearings"){
-    const hs=c.hearings.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-    body='<div class="row" style="margin-bottom:8px"><span class="grow muted small">'+c.noticees.map(n=>esc(n.name)+": "+adjournments(c,n.id)+" of 3 adjournments").join(" · ")+'</span><button class="btn sm" onclick="editSub(\''+c.id+'\',\'hearings\',\'hearing\',null,\'Hearing\')">+ Add hearing</button></div>'+
-    (hs.length?hs.map(h=>'<div class="list-card click" onclick="editSub(\''+c.id+'\',\'hearings\',\'hearing\',\''+h.id+'\',\'Hearing\')"><div class="row"><b class="grow">'+fmtD(h.date)+(h.time?" · "+esc(h.time):"")+' · '+esc(noticeeName(c,h.noticeeId))+'</b><span class="badge '+(h.status==="Attended"?"b-green":h.status==="Fixed"?"b-blue":h.status==="Not attended"?"b-red":"b-amber")+'">'+esc(h.status)+'</span></div><div class="small muted">'+esc(h.mode||"")+(h.letterDate?" · PH letter dated "+fmtD(h.letterDate):"")+(h.attendees?" · Appeared: "+esc(h.attendees):"")+'</div>'+(h.notes?'<div class="small" style="white-space:pre-wrap;margin-top:4px">'+esc(h.notes)+'</div>':'')+'</div>').join(""):'<div class="card muted">No hearing recorded.</div>');
-  } else if(tab==="replies"){
-    const ss=c.submissions.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-    body='<div class="row" style="margin-bottom:8px"><span class="grow"></span><button class="btn sm" onclick="editSub(\''+c.id+'\',\'submissions\',\'submission\',null,\'Submission\')">+ Add reply / submission</button></div>'+
-    (ss.length?ss.map(x=>'<div class="list-card click" onclick="editSub(\''+c.id+'\',\'submissions\',\'submission\',\''+x.id+'\',\'Submission\')"><div class="row"><b class="grow">'+fmtD(x.date)+' · '+esc(x.type)+'</b><span class="small muted">'+esc(noticeeName(c,x.noticeeId))+(x.pages?" · "+x.pages+" pages":"")+'</span></div>'+(x.summary?'<div class="small" style="white-space:pre-wrap;margin-top:4px">'+esc(x.summary)+'</div>':'')+'</div>').join(""):'<div class="card muted">No reply or submission recorded.</div>');
-  } else if(tab==="order"){
-    body='<div class="card"><div class="row"><h2 class="grow">Approval</h2><button class="btn sm" onclick="editSub(\''+c.id+'\',\'approvals\',\'approval\',null,\'Approval step\')">+ Add</button></div>'+
-    (c.approvals.length?'<table class="resp"><thead><tr><th>Submitted</th><th>To</th><th>Status</th><th>Decided</th><th>Remarks</th></tr></thead><tbody>'+c.approvals.map(a=>'<tr class="click" onclick="editSub(\''+c.id+'\',\'approvals\',\'approval\',\''+a.id+'\',\'Approval step\')"><td data-l="Submitted">'+fmtD(a.submittedOn)+'</td><td data-l="To">'+esc(a.to)+'</td><td data-l="Status">'+esc(a.status)+(a.status==="Pending"&&a.submittedOn?' <span class="muted small">('+daysBetween(a.submittedOn,todayIso())+' days)</span>':'')+'</td><td data-l="Decided">'+fmtD(a.decidedOn)+'</td><td data-l="Remarks">'+esc(a.remarks||"")+'</td></tr>').join("")+'</tbody></table>':'<p class="muted small">Not yet submitted for approval.</p>')+'</div>'+
-    '<div class="card"><h2>Orders by noticee</h2><table class="resp"><thead><tr><th>Noticee</th><th>Order no. / date</th><th>DIN</th><th>DRC-07</th><th>Served</th><th>Post-order</th></tr></thead><tbody>'+c.noticees.map(n=>'<tr class="click" onclick="editSub(\''+c.id+'\',\'noticees\',\'noticee\',\''+n.id+'\',\'Noticee\')"><td data-l="Noticee">'+esc(n.name)+'</td><td data-l="Order">'+esc(n.orderNo||"–")+'<br><span class="small muted">'+fmtD(n.orderDate)+'</span></td><td data-l="DIN">'+esc(n.orderDin||"–")+'</td><td data-l="DRC-07">'+esc(n.drc07Arn||"–")+'<br><span class="small muted">'+fmtD(n.uploadDate)+'</span></td><td data-l="Served">'+fmtD(n.servedDate)+'</td><td data-l="Post-order">'+esc(n.postOrder||"–")+'</td></tr>').join("")+'</tbody></table></div>'+
-    '<div class="card"><div class="row"><h2 class="grow">Payments by noticee</h2><button class="btn sm" onclick="editSub(\''+c.id+'\',\'payments\',\'payment\',null,\'Payment\')"'+(c.noticees.length?'':' disabled')+'>+ Add</button></div>'+
-    (c.payments.length?'<table class="resp"><thead><tr><th>Date</th><th>By</th><th>Mode / ARN</th><th class="num">Tax</th><th class="num">Interest</th><th class="num">Penalty</th></tr></thead><tbody>'+c.payments.map(p=>'<tr class="click" onclick="editSub(\''+c.id+'\',\'payments\',\'payment\',\''+p.id+'\',\'Payment\')"><td data-l="Date">'+fmtD(p.date)+'</td><td data-l="By">'+esc(noticeeName(c,p.noticeeId))+'</td><td data-l="Mode">'+esc(p.form||"")+' '+esc(p.arn||"")+'</td><td class="num" data-l="Tax">'+inr(p.tax)+'</td><td class="num" data-l="Interest">'+inr(p.interest)+'</td><td class="num" data-l="Penalty">'+inr(p.penalty)+'</td></tr>').join("")+'</tbody></table>':'<p class="muted small">No payment recorded.</p>')+'</div>';
-  } else if(tab==="log"){
-    body='<div class="card"><table class="resp"><thead><tr><th>When</th><th>Who</th><th>What</th></tr></thead><tbody>'+c.log.slice().reverse().map(l=>'<tr><td data-l="When">'+esc(new Date(l.at).toLocaleString("en-IN"))+'</td><td data-l="Who">'+esc(l.by)+'</td><td data-l="What">'+esc(l.what)+'</td></tr>').join("")+'</tbody></table></div><div class="row"><span class="grow"></span><button class="btn danger sm" onclick="deleteCase(\''+c.id+'\')">Delete this case</button></div>';
-  }
-  return '<div class="small"><a href="#/cases">← Cases</a></div><div class="row" style="margin:6px 0 10px"><div class="grow"><h1 style="font-size:20px;margin:0">'+esc(c.scnNo||"(no SCN number)")+'</h1><div class="muted small">'+esc((c.noticees[0]||{}).name||"")+(c.noticees.length>1?" and "+(c.noticees.length-1)+" more":"")+' · s.'+esc(c.section)+' · '+esc(c.fys||"")+' · Tax '+inr(T.tax)+'</div></div><div style="text-align:right">'+ragBadge(c)+'<div class="small muted">'+esc(STAGES[caseStage(c)])+'</div></div></div>'+
-  '<div class="tabs">'+tabs.map(([k,l])=>'<a href="#/case/'+c.id+'/'+k+'" class="'+(tab===k?"on":"")+'">'+l+'</a>').join("")+'</div>'+body;
-}
-function decisionBadge(d){ d=d||"Pending"; const cls={Pending:"b-grey",Confirmed:"b-red","Partly confirmed":"b-amber",Dropped:"b-green"}[d]||"b-grey"; return '<span class="badge '+cls+'">'+esc(d)+'</span>'; }
-function headTable(c){
-  const rows=HEADS.map(h=>({h,T:demandTotals(c,d=>d.head===h)})).filter(r=>r.T.tax||r.T.penalty||r.T.interest||r.T.confTax);
-  if(!rows.length) return '<p class="muted small">No demand entered yet. Add rows under the Demand tab.</p>';
-  const A=demandTotals(c);
-  return '<table class="resp"><thead><tr><th>Head</th><th class="num">Tax proposed</th><th class="num">Interest</th><th class="num">Penalty proposed</th><th class="num">Tax confirmed</th><th class="num">Penalty confirmed</th></tr></thead><tbody>'+
-  rows.map(({h,T})=>'<tr><td data-l="Head">'+h+'</td><td class="num" data-l="Tax proposed">'+inr(T.tax)+'</td><td class="num" data-l="Interest">'+(T.interest?inr(T.interest):'<span class="muted small">as applicable</span>')+'</td><td class="num" data-l="Penalty proposed">'+inr(T.penalty)+'</td><td class="num" data-l="Tax confirmed">'+inr(T.confTax)+'</td><td class="num" data-l="Penalty confirmed">'+inr(T.confPenalty)+'</td></tr>').join("")+
-  '<tr><td><b>Total</b></td><td class="num" data-l="Total tax"><b>'+inr(A.tax)+'</b></td><td class="num" data-l="Interest">'+(A.interest?inr(A.interest):"–")+'</td><td class="num" data-l="Total penalty"><b>'+inr(A.penalty)+'</b></td><td class="num" data-l="Confirmed tax"><b>'+inr(A.confTax)+'</b></td><td class="num" data-l="Confirmed penalty"><b>'+inr(A.confPenalty)+'</b></td></tr></tbody></table>';
-}
-function stageSelect(c,n){ return '<select style="width:auto;font-size:13px;padding:4px 6px" onchange="setStage(\''+c.id+'\',\''+n.id+'\',this.value)">'+STAGES.map((s,i)=>'<option value="'+i+'"'+(Number(n.stage)===i?" selected":"")+'>'+s+'</option>').join("")+'</select>'; }
-async function setStage(cid,nid,v){ const c=clone(getCase(cid)); const n=c.noticees.find(x=>x.id===nid); n.stage=Number(v); await saveCase(c,n.name+": stage → "+STAGES[n.stage]); }
-function editCaseMain(id){ const c=clone(getCase(id)); openForm("SCN details",SPEC.caseMain(),c,async out=>{ await saveCase(normCase(out),"Edited SCN details"); }); }
-function editCaseLimit(id){ const c=clone(getCase(id)); openForm("Limitation adjustments",SPEC.caseLimit(),c,async out=>{ await saveCase(out,"Adjusted limitation"); },{intro:"The limitation date is calculated from the section, financial years and SCN date. Use these fields only for extensions, stays, remands or a manual date."}); }
-function newCase(){
-  const c=normCase({id:uid(),receivedDate:todayIso(),officer:me()&&state.db.settings.officers.some(o=>o.name===me())?me():""});
-  openForm("New SCN",SPEC.caseMain(),c,async out=>{ out=normCase(out); out.noticees=[]; if(await saveCase(out,"Created case")) { go("#/case/"+out.id+"/overview"); setTimeout(()=>editSub(out.id,"noticees","noticee",null,"Noticee"),150); } },{intro:"Enter what you have now; you can add the rest later."});
-}
-async function deleteCase(id){ const c=getCase(id); if(!confirm("Delete SCN "+(c.scnNo||"")+" and everything recorded under it? This cannot be undone.")) return; if(prompt('Type DELETE to confirm')!=="DELETE") return; try{ const r=await state.store.deleteCase(id,c.rev||0); state.db.cases=state.db.cases.filter(x=>x.id!==id); if(r&&r.rev) state.db.rev=r.rev; go("#/cases"); }catch(e){ alert("Could not delete: "+e.message); } }
-
-function calendarEvents(days){
-  const t=todayIso(), end=addDays(t,days), ev=[];
-  visibleCases().forEach(c=>{
-    c.hearings.forEach(h=>{ if(h.date&&h.date>=t&&h.date<=end&&h.status==="Fixed") ev.push({d:h.date,c,kind:"Hearing",text:(h.time?h.time+" · ":"")+noticeeName(c,h.noticeeId)+" ("+(h.mode||"")+")",cls:"b-blue",time:h.time}); });
-    if(isDisposed(c)) return;
-    c.noticees.forEach(n=>{ if(n.replyDue&&n.replyDue>=t&&n.replyDue<=end&&n.stage<3) ev.push({d:n.replyDue,c,kind:"Reply due",text:n.name,cls:"b-grey"}); });
-    const L=limitation(c);
-    if(L.target&&L.target>=t&&L.target<=end) ev.push({d:L.target,c,kind:"Internal target",text:"Order should be ready",cls:"b-amber"});
-    if(L.date&&L.date>=t&&L.date<=end) ev.push({d:L.date,c,kind:"LIMITATION",text:"Last date to issue order",cls:"b-red"});
-  });
-  return ev.sort((a,b)=>a.d.localeCompare(b.d));
-}
-function viewCalendar(){
-  const ev=calendarEvents(90); const groups={}; ev.forEach(e=>(groups[e.d]=groups[e.d]||[]).push(e));
-  return '<div class="row" style="margin-bottom:10px"><h1 style="font-size:20px;margin:0" class="grow">Next 90 days</h1>'+officerFilterHtml()+'</div>'+
-  '<div class="card"><div class="row"><span class="grow small">Add these dates to your phone or Outlook calendar. With privacy on, events show only the SCN number, not the noticee\'s name.</span><label class="small"><input type="checkbox" id="ics-private" checked> Privacy</label><button class="btn sm" onclick="exportIcs()">Export calendar (.ics)</button></div></div>'+
-  (ev.length?Object.keys(groups).map(d=>'<div class="card"><h2>'+fmtD(d)+' <span class="muted small">'+new Date(isoToUTC(d)).toLocaleDateString("en-IN",{weekday:"long",timeZone:"UTC"})+(d===todayIso()?" · today":"")+'</span></h2>'+groups[d].map(e=>'<div class="row small" style="padding:3px 0"><span class="badge '+e.cls+'">'+e.kind+'</span><a href="#/case/'+e.c.id+'">'+esc(e.c.scnNo||"(no number)")+'</a><span>'+esc(e.text)+'</span></div>').join("")+'</div>').join(""):'<div class="card muted">Nothing scheduled in the next 90 days.</div>');
-}
-function exportIcs(){
-  const priv=$("#ics-private").checked; const ev=calendarEvents(365); const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
-  const icsEsc=s=>String(s).replace(/\\/g,"\\\\").replace(/[,;]/g,m=>"\\"+m).replace(/\n/g,"\\n");
-  let out="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//AdjudicationDesk//EN\r\nCALSCALE:GREGORIAN\r\n";
-  ev.forEach((e,i)=>{ const d=e.d.replace(/-/g,""); const sum=e.kind+" · SCN "+(e.c.scnNo||"")+(priv?"":" · "+e.text);
-    out+="BEGIN:VEVENT\r\nUID:"+e.c.id+"-"+i+"-"+d+"@adjdesk\r\nDTSTAMP:"+stamp+"\r\n";
-    const tm=(e.time||"").match(/^(\d{1,2}):(\d{2})$/);
-    if(tm){ const hh=String(tm[1]).padStart(2,"0"); out+="DTSTART:"+d+"T"+hh+tm[2]+"00\r\nDURATION:PT1H\r\n"; }
-    else out+="DTSTART;VALUE=DATE:"+d+"\r\nDTEND;VALUE=DATE:"+addDays(e.d,1).replace(/-/g,"")+"\r\n";
-    out+="SUMMARY:"+icsEsc(sum)+"\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:"+icsEsc(sum)+"\r\nTRIGGER:-P1D\r\nEND:VALARM\r\nEND:VEVENT\r\n"; });
-  out+="END:VCALENDAR\r\n";
-  downloadText("adjudication-calendar.ics",out,"text/calendar");
-}
-function downloadText(name,text,type){ const blob=new Blob([text],{type}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000); }
-function exportCsv(){
-  const head=["SCN no","DIN","SCN date","Section","FY","Noticee","GSTIN","Role","Stage","Tax proposed","Interest proposed","Penalty proposed","Tax confirmed","Penalty confirmed","Officer","Limitation date","Days left","Order no","Order date","DRC-07"];
-  const rows=[head];
-  state.db.cases.forEach(c=>{ const L=limitation(c); (c.noticees.length?c.noticees:[{}]).forEach(n=>{ const T=demandTotals(c,d=>d.noticeeId===n.id); rows.push([c.scnNo,c.din,c.scnDate,c.section,c.fys,n.name||"",n.gstin||"",n.role||"",STAGES[n.stage||0],T.tax,T.interest,T.penalty,T.confTax,T.confPenalty,c.officer,L.date||"",L.days==null?"":L.days,n.orderNo||"",n.orderDate||"",n.drc07Arn||""]); }); });
-  downloadText("adjudication-register-"+todayIso()+".csv","﻿"+rows.map(r=>r.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\r\n"),"text/csv");
-}
-
-function viewData(){
-  const isServer=state.store===ServerStore; let h='<h1 style="font-size:20px;margin:0 0 10px">Data &amp; phone</h1>';
-  if(isServer){
-    const urls=(state.status&&state.status.urls)||[];
-    h+='<div class="card"><h2>Use this on your phone (same Wi-Fi)</h2>'+(urls.length?'<p class="small">Scan this with the phone camera, or type the address in Safari or Chrome. Then use Share → <b>Add to Home Screen</b>.</p><div class="row" style="align-items:flex-start"><div class="qr" id="qr"></div><div>'+urls.map(u=>'<div style="font-size:18px;font-weight:700;margin:4px 0">'+esc(u)+'</div>').join("")+'<p class="small muted">If the phone cannot open it, the Wi-Fi may block devices from seeing each other. Turn on the phone\'s hotspot and connect this computer to it, then restart the app.</p></div></div>':'<p class="muted">No Wi-Fi address found on this computer. Connect it to Wi-Fi or to the phone\'s hotspot and restart the app.</p>')+'</div>'+
-    '<div class="card"><h2>Where the data is</h2><div class="kv small"><div>Database file</div><div>'+esc((state.status&&state.status.dataPath)||"data/db.json")+'</div><div>Automatic backups</div><div>data/backups (one per day, last 30 kept)</div><div>Cases</div><div>'+state.db.cases.length+'</div></div><div class="row" style="margin-top:10px"><button class="btn sec sm" onclick="downloadBackup()">Download a backup copy</button><button class="btn sec sm" onclick="$(\'#file-import\').click()">Import cases from a file</button><button class="btn sec sm" onclick="exportCsv()">Export register to Excel (CSV)</button><button class="btn sec sm" onclick="logout()">Lock (sign out)</button></div></div>';
-  } else {
-    const M=FileStore.meta;
-    h+='<div class="banner info">Phone mode: the database is on your pen drive. Open it at the start, work, then save it back. Your work is kept on this phone in between, so nothing is lost if the app closes.</div>'+
-    '<div class="card"><h2>Pen drive</h2><div class="kv small"><div>Opened from</div><div>'+esc(M.fileName||"–")+(M.openedAt?" at "+new Date(M.openedAt).toLocaleString("en-IN"):"")+'</div><div>Last saved to pen drive</div><div>'+(M.savedAt?new Date(M.savedAt).toLocaleString("en-IN"):"not yet")+'</div><div>Unsaved changes</div><div>'+(M.dirty?'<b class="chk-error">Yes – save before you unplug</b>':"No")+'</div><div>Cases</div><div>'+state.db.cases.length+'</div></div>'+
-    '<div class="row" style="margin-top:12px"><button class="btn" onclick="$(\'#file-open\').click()">Open from pen drive</button><button class="btn" onclick="saveToPen()"'+(M.hasData?'':' disabled')+'>Save to pen drive</button></div>'+
-    '<p class="small muted">To open: choose <b>AdjudicationDesk → data → db.json</b> on the pen drive. To save: choose <b>Save to Files</b>, go to the same <b>data</b> folder on the pen drive and tap <b>Replace</b>.</p></div>'+
-    '<div class="card"><h2>Other</h2><div class="row"><button class="btn sec sm" onclick="$(\'#file-import\').click()">Import cases from a file</button><button class="btn sec sm" onclick="exportCsv()">Export register (CSV)</button><button class="btn danger sm" onclick="newEmptyDb()">Start a new empty database</button></div></div>';
-  }
-  h+='<div class="card"><h2>Who is using this device</h2><p class="small muted">Your name is recorded against every change you make.</p><div class="row"><input type="text" id="me-name" value="'+esc(me())+'" style="max-width:300px" list="officer-list"><datalist id="officer-list">'+state.db.settings.officers.map(o=>'<option value="'+esc(o.name)+'">').join("")+'</datalist><button class="btn sec sm" onclick="setMe($(\'#me-name\').value.trim());renderNav();toast(\'Saved\')">Save</button></div></div>';
-  return h;
-}
-function downloadBackup(){ downloadText("adjudication-backup-"+todayIso()+".json",JSON.stringify(state.db,null,1),"application/json"); }
-async function saveToPen(){ const ok=await FileStore.saveToFile(state.db); if(ok) toast("Saved. Check it went into the data folder on the pen drive."); render(); }
-async function newEmptyDb(){ if(FileStore.meta.dirty && !confirm("You have unsaved changes. Discard them and start empty?")) return; if(!confirm("Start a new empty database on this phone?")) return; state.db=emptyDb(); FileStore.meta={fileName:null,openedAt:null,savedAt:null,dirty:false,hasData:true}; await FileStore.persist(state.db); render(); }
-async function logout(){ await ServerStore.logout(); showLogin(); }
-async function importFile(file){
-  let inc; try{ inc=JSON.parse(await file.text()); }catch(e){ alert("Could not read this file."); return; }
-  const cases=(inc.cases||[]).map(normCase); if(!cases.length){ alert("No cases found in this file."); return; }
-  let added=0,updated=0,skipped=0;
-  for(const c of cases){ const ex=getCase(c.id);
-    if(ex && (ex.rev||0)>=(c.rev||0)){ skipped++; continue; }
-    const copy=clone(c); copy.log.push({at:new Date().toISOString(),by:me()||"?",what:"Imported from "+file.name});
-    try{ const r=await state.store.saveCase(copy,ex?(ex.rev||0):0); const nc=r.case||copy; const i=state.db.cases.findIndex(x=>x.id===c.id); if(i>=0){ state.db.cases[i]=nc; updated++; } else { state.db.cases.push(nc); added++; } }catch(e){ skipped++; }
-  }
-  render(); alert("Import finished: "+added+" added, "+updated+" updated, "+skipped+" skipped (already up to date).");
-}
-
-function viewSettings(){
-  const s=state.db.settings;
-  return '<h1 style="font-size:20px;margin:0 0 10px">Settings</h1>'+
-  '<div class="card"><h2>Section</h2><div class="grid2"><div><label class="f">Section name</label><input type="text" id="s-name" value="'+esc(s.sectionName)+'"></div></div>'+
-  '<h3>Officers</h3><table><thead><tr><th>Name</th><th>Designation</th><th></th></tr></thead><tbody id="off-rows">'+s.officers.map((o,i)=>'<tr><td><input type="text" data-off="'+i+'" data-k="name" value="'+esc(o.name)+'"></td><td><input type="text" data-off="'+i+'" data-k="designation" value="'+esc(o.designation||"")+'"></td><td><button class="btn danger sm" onclick="rmOfficer('+i+')">Remove</button></td></tr>').join("")+'</tbody></table><button class="btn sec sm" style="margin-top:8px" onclick="addOfficer()">+ Add officer</button>'+
-  '<h3>Approving officers</h3><input type="text" id="s-approvers" value="'+esc(s.approvers.join(", "))+'"></div>'+
-  '<div class="card"><h2>Deadline colours</h2><div class="grid2"><div><label class="f">Red when days left are at most</label><input type="text" id="s-red" value="'+s.redDays+'"></div><div><label class="f">Amber when days left are at most</label><input type="text" id="s-amber" value="'+s.amberDays+'"></div><div><label class="f">Internal target: days before limitation</label><input type="text" id="s-buffer" value="'+s.bufferDays+'"></div></div></div>'+
-  '<div class="card"><h2>Limitation rules</h2><p class="small muted">Defaults. Check each against the Act and notifications in force before relying on them.</p><div class="grid2"><div><label class="f">s.73(10): years from annual return due date</label><input type="text" id="s-y73" value="'+s.yearsS73+'"></div><div><label class="f">s.74(10): years from annual return due date</label><input type="text" id="s-y74" value="'+s.yearsS74+'"></div><div><label class="f">s.74A(7): months from SCN date</label><input type="text" id="s-m74a" value="'+s.monthsS74A+'"></div><div><label class="f">s.74A: maximum extension (months)</label><input type="text" id="s-ext" value="'+s.maxExtS74A+'"></div><div><label class="f">Remand (s.75(3)): years from direction</label><input type="text" id="s-remand" value="'+s.remandYears+'"></div></div>'+
-  '<h3>Annual return due date by financial year</h3><table><thead><tr><th>FY</th><th>Due date</th></tr></thead><tbody>'+Object.keys(s.annualReturnDue).sort().map(fy=>'<tr><td>'+fy+'</td><td><input type="date" data-fy="'+fy+'" value="'+esc(s.annualReturnDue[fy])+'"></td></tr>').join("")+'</tbody></table><div class="row" style="margin-top:8px"><input type="text" id="s-newfy" placeholder="Add FY e.g. 2026-27" style="max-width:200px"><button class="btn sec sm" onclick="addFy()">+ Add FY</button></div>'+
-  '<label class="small" style="display:block;margin-top:12px"><input type="checkbox" id="s-verified"'+(s.rulesVerified?" checked":"")+'> I have verified these rules and due dates</label></div>'+
-  '<div class="row"><button class="btn" onclick="saveSettingsForm()">Save settings</button></div>';
-}
-function readSettingsForm(){
-  const s=clone(state.db.settings);
-  s.sectionName=$("#s-name").value.trim()||"Adjudication Section";
-  s.officers=s.officers.map((o,i)=>({name:document.querySelector('[data-off="'+i+'"][data-k="name"]').value.trim(),designation:document.querySelector('[data-off="'+i+'"][data-k="designation"]').value.trim()})).filter(o=>o.name);
-  s.approvers=$("#s-approvers").value.split(",").map(x=>x.trim()).filter(Boolean);
-  const n=(id,d)=>{ const v=num($(id).value); return v==null?d:v; };
-  s.redDays=n("#s-red",60); s.amberDays=n("#s-amber",120); s.bufferDays=n("#s-buffer",45);
-  s.yearsS73=n("#s-y73",3); s.yearsS74=n("#s-y74",5); s.monthsS74A=n("#s-m74a",12); s.maxExtS74A=n("#s-ext",6); s.remandYears=n("#s-remand",2);
-  document.querySelectorAll("[data-fy]").forEach(el=>{ s.annualReturnDue[el.dataset.fy]=el.value; });
-  s.rulesVerified=$("#s-verified").checked; return s;
-}
-function saveSettingsForm(){ saveSettings(readSettingsForm()); }
-function addOfficer(){ const s=readSettingsForm(); s.officers.push({name:"",designation:""}); state.db.settings=s; render(); }
-function rmOfficer(i){ const s=readSettingsForm(); s.officers.splice(i,1); state.db.settings=s; render(); }
-function addFy(){ const fy=normFy($("#s-newfy").value); if(!fy){ alert("Write the FY as 2026-27."); return; } const s=readSettingsForm(); if(!s.annualReturnDue[fy]) s.annualReturnDue[fy]=""; state.db.settings=s; render(); }
-
-/* ===================== Render ===================== */
-function render(){
-  state.route=parseRoute(); const q=location.hash.split("?")[1]; if(q){ const p=new URLSearchParams(q); if(p.get("rag")!=null){ state.filterRag=p.get("rag"); history.replaceState(null,"",location.hash.split("?")[0]); state.route=parseRoute(); } }
-  renderNav(); let h="";
-  const v=state.route.view;
-  if(state.store===FileStore && !FileStore.meta.hasData && v!=="data") h='<div class="card"><h2>Open your database</h2><p>Plug in the pen drive, then open <b>AdjudicationDesk → data → db.json</b>.</p><div class="row"><button class="btn" onclick="$(\'#file-open\').click()">Open from pen drive</button><button class="btn sec" onclick="newEmptyDb()">Start empty</button></div></div>';
-  else if(v==="dash") h=viewDash(); else if(v==="cases") h=viewCases(); else if(v==="case") h=viewCase(); else if(v==="calendar") h=viewCalendar(); else if(v==="data") h=viewData(); else if(v==="settings") h=viewSettings(); else h=viewDash();
-  if(state.store===FileStore && FileStore.meta.dirty && v!=="data") h='<div class="banner warn noprint row"><span class="grow">Changes not yet saved to the pen drive.</span><button class="btn sm" onclick="saveToPen()">Save to pen drive</button></div>'+h;
-  const main=$("#main"); const sy=window.scrollY; main.innerHTML=h; if(state.keepScroll) window.scrollTo(0,sy);
-  const of=$("#officer-filter"); if(of) of.onchange=()=>{ state.officerFilter=of.value; render(); };
-  const qi=$("#q"); if(qi){ qi.oninput=()=>{ state.search=qi.value; const pos=qi.selectionStart; render(); const n=$("#q"); n.focus(); n.setSelectionRange(pos,pos); }; }
-  const fr=$("#f-rag"); if(fr) fr.onchange=()=>{ state.filterRag=fr.value; render(); };
-  const fs=$("#f-stage"); if(fs) fs.onchange=()=>{ state.filterStage=fs.value; render(); };
-  const qr=$("#qr"); if(qr && window.qrcode && state.status && state.status.urls && state.status.urls[0]){ const g=qrcode(0,"M"); g.addData(state.status.urls[0]); g.make(); qr.innerHTML=g.createSvgTag({cellSize:5,margin:2}); }
-}
-
-/* ===================== Login (server) ===================== */
-function showLogin(){
-  if(state.polling){ clearInterval(state.polling); state.polling=null; }
-  const setup=state.status&&state.status.needSetup;
-  $("#nav-side").innerHTML=""; $("#nav-bottom").innerHTML="";
-  $("#main").innerHTML='<div class="card login"><h2>'+(setup?"Set a PIN for this database":"Enter PIN")+'</h2><p class="small muted">'+(setup?"Choose a PIN of at least 6 digits. Everyone in the section who uses this database will need it.":"Adjudication Desk is locked.")+'</p><form id="pin-form"><input type="password" inputmode="numeric" id="pin" autocomplete="current-password" placeholder="PIN">'+(setup?'<input type="password" inputmode="numeric" id="pin2" placeholder="Repeat PIN" style="margin-top:8px">':'')+'<label class="f">Your name</label><input type="text" id="who" value="'+esc(me())+'" placeholder="For the change history"><div style="margin-top:12px"><button class="btn" type="submit">'+(setup?"Set PIN":"Unlock")+'</button></div><div id="pin-err" class="small chk-error" style="margin-top:8px"></div></form></div>';
-  $("#pin-form").onsubmit=async ev=>{ ev.preventDefault(); const pin=$("#pin").value.trim(); const who=$("#who").value.trim(); if(who) setMe(who);
-    try{ if(setup){ if(!/^\d{6,}$/.test(pin)) throw new Error("Use at least 6 digits."); if(pin!==$("#pin2").value.trim()) throw new Error("The two PINs do not match."); await ServerStore.setup(pin); state.status.needSetup=false; }
-      else await ServerStore.login(pin);
-      await startServerSession(); }catch(e){ $("#pin-err").textContent=e.message; } };
-}
-async function startServerSession(){
-  state.db=migrate(await ServerStore.load()); render();
-  if(state.polling) clearInterval(state.polling);
-  state.polling=setInterval(async()=>{ if(document.hidden||document.querySelector(".modal-bg")) return; try{ const r=await ServerStore.rev(); if(r!==state.db.rev){ state.db=migrate(await ServerStore.load()); state.keepScroll=true; render(); state.keepScroll=false; } }catch(e){ if(e.auth) showLogin(); } },4000);
-}
-
-/* ===================== Boot ===================== */
-$("#file-open").onchange=async ev=>{ const f=ev.target.files[0]; ev.target.value=""; if(!f) return; if(FileStore.meta.dirty && !confirm("This phone has changes not yet saved to the pen drive. Opening another file will replace them. Continue?")) return; try{ state.db=await FileStore.openFile(f); toast("Opened "+f.name+" ("+state.db.cases.length+" cases)"); go("#/dash"); render(); }catch(e){ alert(e.message); } };
-$("#file-import").onchange=async ev=>{ const f=ev.target.files[0]; ev.target.value=""; if(f) await importFile(f); };
-window.addEventListener("beforeunload",e=>{ if(state.store===FileStore&&FileStore.meta.dirty){ e.preventDefault(); e.returnValue=""; } });
-(async function boot(){
-  try{ state.status=await ServerStore.status(); state.store=ServerStore;
-    if(state.status.needSetup||!state.status.authed) showLogin(); else await startServerSession();
-  }catch(e){
-    state.store=FileStore; state.db=migrate(await FileStore.load()); render();
-    if(location.protocol==="https:" && "serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
-    try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist(); }catch(e2){}
-  }
-})();
-</script>
+<script src="qrcode.js"></script>
+<script src="pdf.min.js"></script>
+<script src="tesseract.min.js"></script>
+<script src="crypto.js"></script>
+<script src="docx.js"></script>
+<script src="reader.js"></script>
+<script src="core.js"></script>
+<script src="views.js"></script>
+<script src="drafting.js"></script>
+<script src="tools.js"></script>
 </body>
 </html>
