@@ -1,13 +1,15 @@
 /* Adjudication Desk – core: constants, helpers, storage, domain rules, forms. */
 "use strict";
-const APP_VERSION = "2.0.0";
+const APP_VERSION = "2.1.0";
 const SCHEMA = 2;
 const STAGES = ["SCN received","PH letter issued","Hearing","Replies received","Analysis","Findings / draft","With approver","Order issued","Served","Post-order","Closed"];
 const ORDER_STAGE = 7, APPROVER_STAGE = 6;
 const HEADS = ["IGST","CGST","SGST","UTGST","Cess"];
 const SECTIONS = ["73","74","74A","76","122","125","129","130","Other"];
 const ROLES = ["Main taxpayer","Co-noticee","Partner / Director (s.122(1A))","Person under s.122(3)","Transporter / Owner of goods","Other"];
-const DOC_KINDS = ["SCN","RUD","Reply / submission","Evidence","PH record","Draft order","Order (signed)","Letter","Other"];
+const DOC_KINDS = ["SCN","RUD","Reply / submission","Evidence","PH letter / proof of dispatch","PH record","Adjournment request","Draft order","Order (signed)","Letter","Other"];
+const PH_OUTCOMES = ["Fixed","Attended","Adjourned at noticee's request","Adjourned by department","Not attended","Waived by noticee"];
+const PH_SENT_VIA = ["","Email","Speed post","Email + Speed post","Hand delivery","GST portal","Other"];
 
 const T_PH = `# {{office_name}}
 # {{office_address}}
@@ -61,12 +63,18 @@ Appeared for the noticee: {{attendees}}
 
 {{ph_notes}}
 
-The noticee / authorised representative reiterated the written submissions dated {{reply_dates}} and requested that the proceedings be dropped. [Edit this paragraph to record what was actually said.]
+{{ph_points}}
+
+{{ph_docs}}
+
+{{ph_promise}}
 
 < Signature of the noticee / authorised representative
 
 > ({{officer_name}})
 > {{officer_designation}}`;
+
+const T_PHREC_V20 = T_PHREC.replace("{{ph_points}}\n\n{{ph_docs}}\n\n{{ph_promise}}","The noticee / authorised representative reiterated the written submissions dated {{reply_dates}} and requested that the proceedings be dropped. [Edit this paragraph to record what was actually said.]");
 
 const T_COVER = `# {{office_name}}
 # {{office_address}}
@@ -215,6 +223,7 @@ function migrate(db){
   const s=Object.assign(clone(DEFAULT_SETTINGS),db.settings||{});
   s.annualReturnDue=Object.assign({},DEFAULT_SETTINGS.annualReturnDue,(db.settings||{}).annualReturnDue||{});
   s.templates=Object.assign({},DEFAULT_SETTINGS.templates,(db.settings||{}).templates||{});
+  if(String(s.templates.phrec||"").replace(/\r/g,"").trim()===T_PHREC_V20.trim()) s.templates.phrec=T_PHREC; // v2.0 standard record of PH -> v2.1 standard
   s.oio=Object.assign({},DEFAULT_SETTINGS.oio,(db.settings||{}).oio||{});
   if(!Array.isArray(s.officerLimits)) s.officerLimits=clone(DEFAULT_SETTINGS.officerLimits);
   db.settings=s;
@@ -226,9 +235,10 @@ function migrate(db){
 function normCase(c){
   c=Object.assign({id:uid(),rev:0,scnNo:"",din:"",scnDate:"",receivedDate:"",fileNo:"",issuingAuthority:"",adjudicatingAuthority:"",adjDesignation:"",section:"74",fys:"",issues:"",officer:"",
     limitationManual:"",extensionTo:"",stayDays:null,remandDate:"",callBook:"No",callBookReason:"",callBookReview:"",rud:"",scnSummary:"",notes:"",
-    noticees:[],demands:[],hearings:[],submissions:[],approvals:[],payments:[],allegations:[],attachments:[],log:[]},c);
+    phOrderText:"",noticees:[],demands:[],hearings:[],submissions:[],approvals:[],payments:[],allegations:[],attachments:[],log:[]},c);
   ["noticees","demands","hearings","submissions","approvals","payments","allegations","attachments","log"].forEach(k=>{ if(!Array.isArray(c[k])) c[k]=[]; });
   c.noticees.forEach(n=>{ if(n.stage==null) n.stage=0; n.stage=Number(n.stage)||0; if(!n.id) n.id=uid(); });
+  c.hearings.forEach(h=>{ if(!h.id) h.id=uid(); if(!h.noticeeId) h.noticeeId="ALL"; if(!h.status) h.status="Fixed"; });
   c.allegations.forEach(a=>{ if(!a.id) a.id=uid(); if(!Array.isArray(a.noticeeIds)) a.noticeeIds=[]; if(!Array.isArray(a.libraryRefs)) a.libraryRefs=[]; });
   return c;
 }
@@ -270,6 +280,10 @@ function ragBadge(c){ const r=rag(c), L=limitation(c);
 function noticeeName(c,id){ if(id==="ALL") return "All noticees"; const n=c.noticees.find(x=>x.id===id); return n?n.name:"(removed)"; }
 function demandTotals(c,filter){ const ds=c.demands.filter(filter||(()=>true)); return {tax:sum(ds,d=>d.tax),interest:sum(ds,d=>d.interest),penalty:sum(ds,d=>d.penalty),confTax:sum(ds,d=>d.confTax),confInterest:sum(ds,d=>d.confInterest),confPenalty:sum(ds,d=>d.confPenalty)}; }
 function adjournments(c,nid){ return c.hearings.filter(h=>(h.noticeeId===nid||h.noticeeId==="ALL") && h.status==="Adjourned at noticee's request").length; }
+/* hearings that concern a noticee (its own and those fixed for all noticees), oldest first */
+function hearingsFor(c,nid){ return c.hearings.filter(h=>h.noticeeId===nid||h.noticeeId==="ALL"||nid==="ALL").slice().sort((a,b)=>((a.date||"")+(a.time||"")).localeCompare((b.date||"")+(b.time||""))); }
+/* was the additional submission promised at a hearing received? (a reply from that noticee dated on or after the hearing) */
+function promiseMet(c,h){ if(!h.promisedBy) return true; return c.submissions.some(s=>(s.noticeeId===h.noticeeId||s.noticeeId==="ALL"||h.noticeeId==="ALL")&&s.date&&s.date>=(h.date||"")&&s.atHearingId!==h.id); }
 function computeInterest(d,toDefault){
   const base=d.confTax!=null?d.confTax:d.tax; if(!base||!d.interestFrom) return null;
   const to=d.interestTo||toDefault||todayIso(); const days=daysBetween(d.interestFrom,to); if(days<=0) return 0;
@@ -306,6 +320,9 @@ function checks(c){
     if(n.stage>=ORDER_STAGE && !n.orderDate) out.push({l:"warn",t:n.name+": stage is 'Order issued' but the order date is blank."});
     if(n.stage>=ORDER_STAGE && !n.drc07Arn) out.push({l:"warn",t:n.name+": DRC-07 reference not entered."});
   });
+  const today=todayIso();
+  c.hearings.filter(h=>h.status==="Fixed"&&h.date&&h.date<today).forEach(h=>out.push({l:"warn",t:"Hearing of "+fmtD(h.date)+" ("+noticeeName(c,h.noticeeId)+"): outcome not recorded yet (Personal hearing tab)."}));
+  c.hearings.filter(h=>h.promisedBy&&h.promisedBy<today&&!promiseMet(c,h)).forEach(h=>out.push({l:"warn",t:noticeeName(c,h.noticeeId)+": additional submission promised at the hearing of "+fmtD(h.date)+" by "+fmtD(h.promisedBy)+" has not been recorded as received."}));
   const pend=c.demands.filter(d=>(d.decision||"Pending")==="Pending");
   if(c.noticees.some(n=>n.stage>=5) && pend.length) out.push({l:"warn",t:pend.length+" demand row(s) have no decision recorded."});
   const nf=c.allegations.filter(a=>!String(a.finding||"").trim());

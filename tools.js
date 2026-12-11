@@ -4,7 +4,9 @@
 function calendarEvents(days){
   const t=todayIso(), end=addDays(t,days), ev=[];
   visibleCases().forEach(c=>{
-    c.hearings.forEach(h=>{ if(h.date&&h.date>=t&&h.date<=end&&h.status==="Fixed") ev.push({d:h.date,c,kind:"Hearing",text:(h.time?h.time+" · ":"")+noticeeName(c,h.noticeeId)+" ("+(h.mode||"")+")",cls:"b-blue",time:h.time}); });
+    c.hearings.forEach(h=>{ if(h.date&&h.date>=t&&h.date<=end&&h.status==="Fixed") ev.push({d:h.date,c,kind:"Hearing",text:(h.time?h.time+" · ":"")+noticeeName(c,h.noticeeId)+" ("+(h.mode||"")+")",cls:"b-blue",time:h.time});
+      if(h.status==="Fixed"&&h.date&&h.date<t&&days<=90) ev.push({d:t,c,kind:"PH outcome to record",text:fmtD(h.date)+" · "+noticeeName(c,h.noticeeId),cls:"b-amber",noIcs:true});
+      if(h.status==="Attended"&&h.promisedBy&&h.promisedBy>=t&&h.promisedBy<=end&&!promiseMet(c,h)) ev.push({d:h.promisedBy,c,kind:"Submission promised",text:noticeeName(c,h.noticeeId)+(h.promisedWhat?": "+h.promisedWhat:""),cls:"b-grey"}); });
     if(isDisposed(c)) return;
     c.noticees.forEach(n=>{ if(n.replyDue&&n.replyDue>=t&&n.replyDue<=end&&n.stage<3) ev.push({d:n.replyDue,c,kind:"Reply due",text:n.name,cls:"b-grey"}); });
     if(inCallBook(c)){ if(c.callBookReview&&c.callBookReview>=t&&c.callBookReview<=end) ev.push({d:c.callBookReview,c,kind:"Call book review",text:c.callBookReason||"",cls:"b-grey"}); return; }
@@ -22,7 +24,7 @@ function viewCalendar(){
   (ev.length?Object.keys(groups).map(d=>'<div class="card"><h2>'+fmtD(d)+' <span class="muted small">'+new Date(isoToUTC(d)).toLocaleDateString("en-IN",{weekday:"long",timeZone:"UTC"})+(d===todayIso()?" · today":"")+'</span></h2>'+groups[d].map(e=>'<div class="row small" style="padding:3px 0"><span class="badge '+e.cls+'">'+e.kind+'</span><a href="#/case/'+e.c.id+'">'+esc(e.c.scnNo||"(no number)")+'</a><span>'+esc(e.text)+'</span></div>').join("")+'</div>').join(""):'<div class="card muted">Nothing scheduled in the next 90 days.</div>');
 }
 function exportIcs(){
-  const priv=$("#ics-private").checked; const ev=calendarEvents(365).filter(e=>e.kind!=="With approver"); const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+  const priv=$("#ics-private").checked; const ev=calendarEvents(365).filter(e=>e.kind!=="With approver"&&!e.noIcs); const stamp=new Date().toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
   const ie=s=>String(s).replace(/\\/g,"\\\\").replace(/[,;]/g,m=>"\\"+m).replace(/\n/g,"\\n");
   let out="BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//AdjudicationDesk//EN\r\nCALSCALE:GREGORIAN\r\n";
   ev.forEach((e,i)=>{ const d=e.d.replace(/-/g,""); const s=e.kind+" · SCN "+(e.c.scnNo||"")+(priv?"":" · "+e.text);
@@ -88,7 +90,7 @@ function viewLibrary(){
 function editLib(id){ const l=id?clone(state.db.library.find(x=>x.id===id)):{id:uid(),rev:0,type:"Judgment",verified:false,usedIn:[]}; openForm(id?"Edit library entry":"Add to library",LIB_SPEC(),l,async out=>{ await saveItem("library",out); },{wide:true,onDelete:id?async()=>{ const r=await state.store.deleteItem("library",id,l.rev||0); state.db.library=state.db.library.filter(x=>x.id!==id); if(r&&r.rev) state.db.rev=r.rev; render(); }:null}); }
 
 /* ---------------- more (phone menu) ---------------- */
-function viewMore(){ return H1("More")+'<div class="card">'+[["library","Library of judgments, circulars and findings"],["data","Data, phone, backups and password"],["settings","Settings, templates and rules"]].map(([k,l])=>'<div style="padding:10px 0;border-bottom:1px solid var(--line)"><a href="#/'+k+'">'+l+'</a></div>').join("")+'</div>'; }
+function viewMore(){ return H1("More")+'<div class="card">'+[["reports","Reports: monthly progress, handover note"],["library","Library of judgments, circulars and findings"],["data","Data, phone, backups and password"],["settings","Settings, templates and rules"],["help","Help and what is new"]].map(([k,l])=>'<div style="padding:10px 0;border-bottom:1px solid var(--line)"><a href="#/'+k+'">'+l+'</a></div>').join("")+'</div>'; }
 
 /* ---------------- data, phone, backups ---------------- */
 function viewData(){
@@ -173,7 +175,7 @@ function viewSettings(){
   '<h3>Annual return due date by financial year</h3><table><thead><tr><th>FY</th><th>Due date</th></tr></thead><tbody>'+Object.keys(s.annualReturnDue).sort().map(fy=>'<tr><td>'+fy+'</td><td><input type="date" data-fy="'+fy+'" value="'+esc(s.annualReturnDue[fy])+'"></td></tr>').join("")+'</tbody></table><div class="row" style="margin-top:8px"><input type="text" id="s-newfy" placeholder="Add FY e.g. 2026-27" style="max-width:200px"><button class="btn sec sm" onclick="addFy()">+ Add FY</button></div>'+
   '<h3>Monetary limits of adjudicating officers</h3><p class="small muted">Highest CGST (plus cess) amount each level may adjudicate; IGST is checked against twice this. Blank = no upper limit. Defaults follow CBIC Circular 31/05/2018-GST; verify before relying on them.</p><table><thead><tr><th>Level</th><th>Up to CGST ₹</th></tr></thead><tbody>'+s.officerLimits.map((l,i)=>'<tr><td><input type="text" data-lim="'+i+'" data-k="designation" value="'+esc(l.designation)+'"></td><td><input type="text" data-lim="'+i+'" data-k="cgstMax" value="'+(l.cgstMax==null?"":l.cgstMax)+'"></td></tr>').join("")+'</tbody></table>'+
   '<label class="small" style="display:block;margin-top:12px"><input type="checkbox" id="s-verified"'+(s.rulesVerified?" checked":"")+'> I have verified these rules, due dates and limits</label></div>'+
-  '<div class="card"><h2>Letter and order templates</h2><p class="small muted">These are standard formats to start with. Replace them with your section\'s own wording. Write {{name}} for a filled-in value, e.g. {{scn_no}}, {{scn_date}}, {{noticee_name}}, {{noticee_address}}, {{noticee_gstin}}, {{ph_date}}, {{ph_time}}, {{ph_venue}}, {{officer_name}}, {{officer_designation}}, {{file_no}}, {{fys}}, {{section}}, {{order_no}}, {{order_date}}, {{total_tax}}, {{total_tax_words}}. A line starting "# " is centred and bold, "## " bold, "> " right-aligned, "< " left-aligned. A blank line starts a new paragraph.</p>'+
+  '<div class="card"><h2>Letter and order templates</h2><p class="small muted">These are standard formats to start with. Replace them with your section\'s own wording. Write {{name}} for a filled-in value, e.g. {{scn_no}}, {{scn_date}}, {{noticee_name}}, {{noticee_address}}, {{noticee_gstin}}, {{ph_date}}, {{ph_time}}, {{ph_venue}}, {{officer_name}}, {{officer_designation}}, {{file_no}}, {{fys}}, {{section}}, {{order_no}}, {{order_date}}, {{total_tax}}, {{total_tax_words}}; for the record of PH also {{ph_points}}, {{ph_docs}}, {{ph_promise}}, {{adj_reason}}, {{ph_sent_via}}, {{ph_opportunities}}. A line starting "# " is centred and bold, "## " bold, "> " right-aligned, "< " left-aligned. A blank line starts a new paragraph.</p>'+
   ta("t-ph","Personal hearing letter",t.ph)+ta("t-adj","Next hearing date letter",t.adj)+ta("t-phrec","Record of personal hearing",t.phrec)+ta("t-cover","Covering letter for the order",t.cover)+ta("t-corr","Corrigendum",t.corr)+
   '<h3>Order-in-Original</h3>'+ta("o-pre","Preamble (appeal note under the title)",o.preamble,4)+ta("o-intro","Opening of discussion and findings",o.findingsIntro,4)+ta("o-copy","Copy to (one per line)",o.copyTo,4)+
   '<div class="row" style="margin-top:8px"><label class="small grow"><input type="checkbox" id="s-tverified"'+(s.templatesVerified?" checked":"")+'> These templates follow our section\'s format</label>'+btn("Restore standard templates","resetTemplates()")+'</div></div>'+
@@ -204,10 +206,10 @@ function resetTemplates(){ if(!confirm("Replace all templates with the standard 
 /* ---------------- render ---------------- */
 function render(){
   state.route=parseRoute(); const q=location.hash.split("?")[1];
-  if(q){ const p=new URLSearchParams(q); if(p.get("rag")!=null) state.filterRag=p.get("rag"); if(p.get("stage")!=null){ state.filterStage=p.get("stage"); state.filterRag=""; } history.replaceState(null,"",location.hash.split("?")[0]); }
+  if(q){ const p=new URLSearchParams(q); if(p.get("rag")!=null) state.filterRag=p.get("rag"); if(p.get("stage")!=null){ state.filterStage=p.get("stage"); state.filterRag=""; } if(p.get("f")!=null) state.phFilter=p.get("f"); history.replaceState(null,"",location.hash.split("?")[0]); }
   if(!state.db){ return; }
   renderNav(); let h=""; const v=state.route.view;
-  h={dash:viewDash,cases:viewCases,case:viewCase,calendar:viewCalendar,reports:viewReports,library:viewLibrary,data:viewData,settings:viewSettings,more:viewMore}[v];
+  h={dash:viewDash,cases:viewCases,case:viewCase,ph:viewPH,calendar:viewCalendar,reports:viewReports,library:viewLibrary,data:viewData,settings:viewSettings,more:viewMore,help:viewHelp}[v];
   h=h?h():viewDash();
   if(state.store===FileStore && FileStore.meta.dirty && v!=="data") h='<div class="banner warn noprint row"><span class="grow">Changes not yet saved to the pen drive.</span><button class="btn sm" onclick="saveToPen()">Save to pen drive</button></div>'+h;
   const main=$("#main"); const sy=window.scrollY; main.innerHTML=h; if(state.keepScroll) window.scrollTo(0,sy);
@@ -215,6 +217,8 @@ function render(){
   const qi=$("#q"); if(qi){ qi.oninput=()=>{ state.search=qi.value; const pos=qi.selectionStart; render(); const n=$("#q"); n.focus(); n.setSelectionRange(pos,pos); }; }
   const fr=$("#f-rag"); if(fr) fr.onchange=()=>{ state.filterRag=fr.value; render(); };
   const fs=$("#f-stage"); if(fs) fs.onchange=()=>{ state.filterStage=fs.value; render(); };
+  const pf=$("#ph-filter"); if(pf) pf.onchange=()=>{ state.phFilter=pf.value; render(); };
+  const pd=$("#ph-date"); if(pd) pd.onchange=()=>{ state.phDate=pd.value; render(); };
   const rm=$("#rep-month"); if(rm) rm.onchange=()=>{ state.reportMonth=rm.value; render(); };
   const lq=$("#lib-q"); if(lq) lq.oninput=()=>{ state.libSearch=lq.value; const pos=lq.selectionStart; render(); const n=$("#lib-q"); n.focus(); n.setSelectionRange(pos,pos); };
   const lt=$("#lib-t"); if(lt) lt.onchange=()=>{ state.libType=lt.value; render(); };

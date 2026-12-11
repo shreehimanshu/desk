@@ -12,15 +12,14 @@ function varsFor(c,n,h){
     ph_mode_text:h&&h.mode==="Virtual"?"The hearing will be held by video conference; the link will be sent to your registered email address.":"",
     prev_ph_date:prev?fmtD(prev.date):"",adjournments:String(adjournments(c,n.id)),attendees:h?h.attendees:"",ph_notes:h?h.notes:"",
     reply_dates:subs.map(s=>fmtD(s.date)).join(", "),order_no:n.orderNo,order_date:fmtD(n.orderDate),order_din:n.orderDin,
-    total_tax:inrPlain(T.tax),total_tax_words:inWords(T.tax)+" only",adjudicating_authority:c.adjudicatingAuthority};
+    total_tax:inrPlain(T.tax),total_tax_words:inWords(T.tax)+" only",adjudicating_authority:c.adjudicatingAuthority,...phVars(c,n,h),__optional:["ph_mode_text","ph_points","ph_docs","ph_promise","adj_reason","ph_sent_via","ph_notes","attendees"]};
 }
 function docOpts(){ return {font:S().font,size:S().fontSize}; }
 function saveDocx(name,blocks){ downloadBlob(safeName(name)+".docx",DocX.build(blocks,docOpts())); toast("Word file created: "+safeName(name)+".docx"); }
 function docLetter(cid,kind,hid,nid){
   const c=getCase(cid); const h=hid?c.hearings.find(x=>x.id===hid):null;
-  let targets=nid?c.noticees.filter(n=>n.id===nid):h&&h.noticeeId!=="ALL"?c.noticees.filter(n=>n.id===h.noticeeId):c.noticees;
-  if(!targets.length){ alert("Add a noticee first."); return; }
-  const blocks=[]; targets.forEach((n,i)=>{ if(i) blocks.push({pagebreak:true}); blocks.push(...DocX.fromTemplate(S().templates[kind],varsFor(c,n,h))); });
+  const blocks=letterBlocks(c,kind,h,nid);
+  if(!blocks.length){ alert("Add a noticee first."); return; }
   const label={ph:"PH letter",adj:"Next PH date letter",phrec:"Record of PH",cover:"Covering letter",corr:"Corrigendum"}[kind];
   saveDocx(label+" - "+(c.scnNo||"SCN"),blocks);
 }
@@ -38,6 +37,7 @@ function preApprovalChecklist(cid,gate){
     const add=(ok,t)=>auto.push({ok,t});
     add(!!c.din,"DIN of the SCN is recorded");
     add(L.date && L.days>=0,"Order is within the limitation date ("+fmtD(L.date)+")");
+    add(!c.hearings.some(h=>h.status==="Fixed"&&h.date&&h.date<todayIso()),"The outcome of every past hearing is recorded");
     c.noticees.forEach(n=>{ add(c.hearings.some(h=>h.noticeeId===n.id||h.noticeeId==="ALL"),n.name+": personal hearing offered (s.75(4))"); add(adjournments(c,n.id)<=3,n.name+": adjournments within the limit of three (s.75(5))"); });
     add(c.allegations.length>0 && c.allegations.every(a=>String(a.finding||"").trim()),"Every allegation has a finding (Para-wise tab)");
     const replied=c.submissions.length>0; add(!replied||c.allegations.every(a=>String(a.replyText||"").trim()),"The noticee's reply is recorded against every allegation");
@@ -89,9 +89,7 @@ function docOIO(cid){
       B[B.length-1].__d=n.id; });
   });
   P("**Personal hearing**",{before:160,keepNext:true});
-  const hs=c.hearings.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||""));
-  if(hs.length) hs.forEach(h=>para("A personal hearing was fixed on "+fmtD(h.date)+" for "+noticeeName(c,h.noticeeId).replace("All noticees","all the noticees")+". "+({Attended:(h.attendees?h.attendees+" appeared":"The noticee appeared")+(h.notes?" and stated that "+h.notes.replace(/\s+/g," "):" and reiterated the written submissions")+".","Adjourned at noticee's request":"The hearing was adjourned at the request of the noticee.","Adjourned by department":"The hearing was adjourned.","Not attended":"No one appeared on behalf of the noticee.","Fixed":"[Record the outcome of this hearing.]"}[h.status]||"")));
-  else para("[No personal hearing is recorded. Section 75(4) requires an opportunity of hearing where requested or where an adverse decision is contemplated.]");
+  phOrderParas(c).forEach(t=>para(t));
   P("**Written submissions**",{before:160,keepNext:true});
   const subs=c.submissions.slice().sort((a,b)=>(a.date||"").localeCompare(b.date||""));
   if(subs.length) subs.forEach(x=>para(noticeeName(c,x.noticeeId).replace("All noticees","The noticees")+" filed "+(x.type||"a reply").replace("DRC-06 reply","a reply in Form GST DRC-06")+" dated "+fmtD(x.date)+(x.summary?", contending, inter alia, that "+x.summary.replace(/\s+/g," "):"")+"."));
@@ -102,6 +100,7 @@ function docOIO(cid){
   c.allegations.forEach((a,i)=>{
     P((a.scnPara?"Issue at para "+a.scnPara+": ":"Issue "+(i+1)+": ")+(a.title||""),{bold:true,keepNext:true,before:80});
     if(a.replyText) para("The noticee has submitted that "+a.replyText.replace(/\s+/g," ")+(/\.$/.test(a.replyText.trim())?"":"."));
+    const php=phPointsFor(c,a.scnPara); if(php.length){ const by={}; php.forEach(p=>(by[p.h.date||""]=by[p.h.date||""]||[]).push(lcFirst(p.text).replace(/\.$/,""))); Object.keys(by).sort().forEach(d=>{ const t="At the personal hearing on "+fmtD(d)+", it was submitted that "+by[d].join("; ")+"."; if(!String(a.replyText||"").includes(by[d][0])) para(t); }); }
     if(a.evidence) para("In support, the noticee has produced "+a.evidence.replace(/\s+/g," ")+(/\.$/.test(a.evidence.trim())?"":"."));
     para(a.finding?a.finding.replace(/\n\s*\n/g,"\n").replace(/\s*\n\s*/g," "):"[Finding to be recorded.]");
   });
@@ -124,7 +123,7 @@ function docOIO(cid){
   P("To,",{align:"left",after:0}); c.noticees.forEach(n=>P(n.name+(n.address?", "+n.address:""),{align:"left",after:0,indent:567}));
   P("Copy to:",{align:"left",before:200,after:0}); String(s.oio.copyTo||"").split("\n").filter(Boolean).forEach((l,i)=>P((i+1)+". "+l,{align:"left",after:0,indent:567}));
   // Annexure: demand table
-  B.push({pagebreak:true}); P("ANNEXURE – DEMAND PROPOSED AND DECIDED",{align:"center",bold:true});
+  P("ANNEXURE – DEMAND PROPOSED AND DECIDED",{align:"center",bold:true,before:360,keepNext:true});
   const rows=[["Noticee","SCN para","FY","Head","Tax proposed","Tax confirmed","Penalty imposed","Decision"]];
   c.demands.forEach(d=>rows.push([noticeeName(c,d.noticeeId),d.scnPara||"",d.fy||"",d.head,inrPlain(d.tax),d.confTax!=null?inrPlain(d.confTax):"",d.confPenalty!=null?inrPlain(d.confPenalty):"",d.decision||"Pending"]));
   const A=demandTotals(c); rows.push([{text:"Total",bold:true},"","","",{text:inrPlain(A.tax),bold:true},{text:inrPlain(A.confTax),bold:true},{text:inrPlain(A.confPenalty),bold:true},""]);

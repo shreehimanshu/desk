@@ -36,20 +36,30 @@ const DocX = (() => {
     const W = 9026, widths = (b.widths || b.table[0].map(() => 100 / b.table[0].length)).map(p => Math.round(W * p / 100));
     const bd = '<w:tblBorders>' + ["top", "left", "bottom", "right", "insideH", "insideV"].map(s => '<w:' + s + ' w:val="single" w:sz="4" w:space="0" w:color="808080"/>').join("") + '</w:tblBorders>';
     let x = '<w:tbl><w:tblPr><w:tblW w:w="' + W + '" w:type="dxa"/>' + bd + '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="80" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="80" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + widths.map(w => '<w:gridCol w:w="' + w + '"/>').join("") + "</w:tblGrid>";
+    // Page breaking: a row never splits across pages and the header row repeats. A table that fits on one page
+    // is kept together (Word moves it to the next page only if it does not fit where it falls); a longer table
+    // flows on from where it starts, so no page is left half empty in front of it.
+    const fs = b.size || 10, rowPts = row => Math.max(...row.map((cell, ci) => {
+      const t = String(typeof cell === "object" && cell !== null ? (cell.text == null ? "" : cell.text) : (cell == null ? "" : cell));
+      const cpl = Math.max(4, Math.floor((widths[ci] - 160) / (fs * 10)));
+      return t.split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / cpl)), 0);
+    })) * fs * 1.2 + 5;
+    const together = b.keepTogether !== false && b.table.reduce((h, r) => h + rowPts(r), 0) <= 640;
     b.table.forEach((row, ri) => {
-      const hdr = b.header && ri === 0;
-      x += "<w:tr>" + (hdr ? "<w:trPr><w:tblHeader/></w:trPr>" : "");
+      const hdr = b.header && ri === 0, keep = together && ri < b.table.length - 1;
+      x += "<w:tr><w:trPr><w:cantSplit/>" + (hdr ? "<w:tblHeader/>" : "") + "</w:trPr>";
       row.forEach((cell, ci) => {
         const c = typeof cell === "object" && cell !== null ? cell : { text: cell };
         const shade = c.shade || (hdr ? "E7ECF3" : null);
         x += '<w:tc><w:tcPr><w:tcW w:w="' + widths[ci] + '" w:type="dxa"/>' + (shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + shade + '"/>' : "") + "</w:tcPr>" +
-          para({ p: c.text == null ? "" : String(c.text), bold: c.bold || hdr, align: c.align || "left", size: b.size || 10 }, true) + "</w:tc>";
+          para({ p: c.text == null ? "" : String(c.text), bold: c.bold || hdr, align: c.align || "left", size: b.size || 10, keepNext: keep || hdr }, true) + "</w:tc>";
       });
       x += "</w:tr>";
     });
     return x + "</w:tbl>" + para({ p: "", after: 120 });
   }
   function documentXml(blocks, opt) {
+    blocks.forEach((b, i) => { const n = blocks[i + 1]; if (b.p != null && n && n.table) b.keepNext = true; }); // a heading stays with its table
     const body = blocks.map(b => b.table ? table(b) : b.pagebreak ? '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' : para(b)).join("");
     return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>' + body +
       '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1440" w:header="567" w:footer="567" w:gutter="0"/></w:sectPr></w:body></w:document>';
@@ -92,18 +102,26 @@ const DocX = (() => {
      Blank line = new paragraph. "# " centred bold, "## " bold, "> " right-aligned, "- " indented item,
      a paragraph that is exactly {{block_name}} is replaced by blocks from `blocksFor`. */
   function fromTemplate(text, vars, blocksFor) {
-    const fill = s => s.replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/gi, (m, k) => (vars[k] != null && vars[k] !== "" ? String(vars[k]) : "[" + k.replace(/_/g, " ") + "]"));
+    const optional = (vars && vars.__optional) || [];
+    const fill = s => s.replace(/\{\{\s*([a-z0-9_]+)\s*\}\}/gi, (m, k) => (vars[k] != null && vars[k] !== "" ? String(vars[k]) : optional.includes(k) ? "" : "[" + k.replace(/_/g, " ") + "]")).replace(/[ \t]+$/gm, "");
+    const mark = l => (l.match(/^(## |# |> |< |- )/) || [""])[0];
     const out = [];
     String(text || "").replace(/\r/g, "").split(/\n\s*\n/).forEach(chunk => {
-      const raw = chunk.trim(); if (!raw) return;
-      const m = raw.match(/^\{\{\s*([a-z0-9_]+)\s*\}\}$/i);
+      const raw0 = chunk.trim(); if (!raw0) return;
+      const m = raw0.match(/^\{\{\s*([a-z0-9_]+)\s*\}\}$/i);
       if (m && blocksFor && blocksFor[m[1]]) { out.push(...blocksFor[m[1]]()); return; }
-      if (raw.startsWith("# ")) out.push({ p: fill(raw.slice(2)), align: "center", bold: true });
-      else if (raw.startsWith("## ")) out.push({ p: fill(raw.slice(3)), bold: true, align: "left", keepNext: true });
-      else if (raw.startsWith("> ")) out.push({ p: fill(raw.replace(/^> /gm, "")), align: "right" });
-      else if (raw.startsWith("- ")) raw.split("\n").forEach(l => out.push({ p: fill(l.replace(/^- /, "")), indent: 567, after: 60 }));
-      else if (raw.startsWith("< ")) out.push({ p: fill(raw.replace(/^< /gm, "")), align: "left" });
-      else out.push({ p: fill(raw) });
+      // split a block where the line marker changes (e.g. "# Office" then "# Address", or "< F. No." then "> Date")
+      const groups = []; raw0.split("\n").forEach(l => { const k = mark(l); const g = groups[groups.length - 1];
+        if (g && (k === "" || k === g.k) && !(k === "# " || k === "## ")) g.lines.push(l); else groups.push({ k, lines: [l] }); });
+      groups.forEach(g => { const raw = g.lines.join("\n");
+        if (raw.startsWith("# ")) out.push({ p: fill(raw.slice(2)), align: "center", bold: true, after: 0 });
+        else if (raw.startsWith("## ")) out.push({ p: fill(raw.slice(3)), bold: true, align: "left", keepNext: true });
+        else if (raw.startsWith("> ")) out.push({ p: fill(raw.replace(/^> /gm, "")), align: "right" });
+        else if (raw.startsWith("- ")) raw.split("\n").forEach(l => out.push({ p: fill(l.replace(/^- /, "")), indent: 567, after: 60 }));
+        else if (raw.startsWith("< ")) out.push({ p: fill(raw.replace(/^< /gm, "")), align: "left" });
+        else { const t = fill(raw); if (t.trim() || !g.lines.some(l => /\{\{/.test(l))) out.push({ p: t }); } });
+      // last centred heading line of a block gets normal spacing after it
+      for (let i = out.length - 1; i >= 0 && out[i].align === "center" && out[i].after === 0; i--) { out[i].after = 160; break; }
     });
     return out;
   }

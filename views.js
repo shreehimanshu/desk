@@ -1,11 +1,11 @@
 /* Adjudication Desk – screens: navigation, dashboard, case list, case file. */
 "use strict";
-const NAV=[["dash","Dashboard"],["cases","Cases"],["calendar","Calendar"],["reports","Reports"],["library","Library"],["data","Data & phone"],["settings","Settings"]];
-const NAV_M=[["dash","Home"],["cases","Cases"],["calendar","Calendar"],["reports","Reports"],["more","More"]];
+const NAV=[["dash","Dashboard"],["cases","Cases"],["ph","PH Desk"],["calendar","Calendar"],["reports","Reports"],["library","Library"],["data","Data & phone"],["settings","Settings"],["help","Help"]];
+const NAV_M=[["dash","Home"],["cases","Cases"],["ph","PH"],["calendar","Calendar"],["more","More"]];
 function renderNav(){
   const v=state.route.view==="case"?"cases":state.route.view;
   $("#nav-side").innerHTML=NAV.map(([k,l])=>'<a href="#/'+k+'" class="'+(v===k?"on":"")+'">'+l+'</a>').join("");
-  $("#nav-bottom").innerHTML=NAV_M.map(([k,l])=>'<a href="#/'+k+'" class="'+(v===k||(k==="more"&&["library","data","settings","more"].includes(v))?"on":"")+'">'+l+'</a>').join("");
+  $("#nav-bottom").innerHTML=NAV_M.map(([k,l])=>'<a href="#/'+k+'" class="'+(v===k||(k==="more"&&["reports","library","data","settings","help","more"].includes(v))?"on":"")+'">'+l+'</a>').join("");
   let m;
   if(state.store===ServerStore) m="Live on Wi-Fi · "+esc(me()||"no name set");
   else { const M=FileStore.meta; m="Phone mode · "+(M.dirty?"<b>not saved to pen drive</b>":"saved"); }
@@ -29,19 +29,21 @@ function viewDash(){
   const cbDue=cb.filter(c=>c.callBookReview&&c.callBookReview<=addDays(t,15)).length;
   const urgent=pend.map(c=>({c,L:limitation(c)})).sort((a,b)=>(a.L.days==null?1e9:a.L.days)-(b.L.days==null?1e9:b.L.days)).slice(0,10);
   const stageCounts=STAGES.slice(0,ORDER_STAGE).map((n,i)=>pend.filter(c=>caseStage(c)===i).length); const maxSC=Math.max(1,...stageCounts);
+  const P=phSummary(cs);
   const tile=(n,l,cls,href)=>'<div class="tile '+cls+'" onclick="go(\''+href+'\')"><div class="n">'+n+'</div><div class="l">'+l+'</div></div>';
   const targets=(state.officerFilter?s.officers.filter(o=>o.name===state.officerFilter):s.officers).filter(o=>num(o.target));
   return H1(esc(s.sectionName),officerFilterHtml()+'<button class="btn sec" onclick="newCaseFromPdf()">Read SCN PDF</button><button class="btn" onclick="newCase()">+ New SCN</button>')+
   (s.rulesVerified?'':'<div class="banner warn">Limitation rules, annual-return due dates and officer limits in Settings are defaults. Verify them, then tick "verified" in Settings.</div>')+
   '<div class="tiles">'+tile(pend.length,"SCNs pending","blue","#/cases")+tile(R("lapsed")+R("red"),"Under "+s.redDays+" days or time-barred","red","#/cases?rag=red")+tile(R("amber"),s.redDays+"–"+s.amberDays+" days left","amber","#/cases?rag=amber")+tile(R("green"),"More than "+s.amberDays+" days","green","#/cases?rag=green")+
   tile(next7.length,"Hearings in next 7 days","blue","#/calendar")+tile(withApprover,"With approving officer","blue","#/cases?stage=6")+tile(approvedNotUp,"Approved, not yet issued","amber","#/cases")+tile(dispM,"Disposed this month","green","#/cases?rag=done")+
-  tile(errs,"Cases with errors to fix","red","#/cases?rag=errors")+tile(cb.length+(cbDue?' <span class="small" style="color:var(--amber)">'+cbDue+' review due</span>':''),"In call book / stayed","grey","#/cases?rag=callbook")+'</div>'+
+  tile(errs,"Cases with errors to fix","red","#/cases?rag=errors")+tile(P.today.length,"Hearings today","blue","#/ph")+tile(P.outcome.length,"PH outcome not recorded",P.outcome.length?"amber":"green","#/ph?f=outcome")+tile(P.notFixed.length,"Noticees not yet given PH",P.notFixed.length?"red":"green","#/ph?f=notfixed")+tile(P.promised.length,"Promised submissions overdue",P.promised.length?"amber":"green","#/ph?f=promised")+
+  tile(cb.length+(cbDue?' <span class="small" style="color:var(--amber)">'+cbDue+' review due</span>':''),"In call book / stayed","grey","#/cases?rag=callbook")+'</div>'+
   (targets.length?'<div class="card"><h2>Disposal against monthly target</h2>'+targets.map(o=>{ const d=cs.filter(c=>c.officer===o.name&&isDisposed(c)&&(disposedOn(c)||"").startsWith(month)).length; const pct=Math.min(100,Math.round(d/num(o.target)*100)); return '<div class="pipe"><div class="r"><span>'+esc(o.name)+'</span><div><div class="bar" style="width:'+pct+'%;background:'+(pct>=100?"var(--green)":"var(--brand2)")+'"></div></div><b>'+d+'/'+o.target+'</b></div></div>'; }).join("")+'</div>':'')+
   '<div class="row" style="align-items:stretch"><div class="card grow" style="min-width:300px"><h2>Next to go time-barred</h2>'+
   (urgent.length?'<table class="resp"><thead><tr><th>SCN</th><th>Noticee</th><th class="num">Tax proposed</th><th>Stage</th><th>Limitation</th></tr></thead><tbody>'+urgent.map(({c,L})=>'<tr class="click" onclick="go(\'#/case/'+c.id+'\')"><td data-l="SCN">'+esc(c.scnNo||"(no number)")+'</td><td data-l="Noticee">'+esc((c.noticees[0]||{}).name||"–")+(c.noticees.length>1?' <span class="muted">+'+(c.noticees.length-1)+'</span>':'')+'</td><td data-l="Tax" class="num">'+inr(demandTotals(c).tax)+'</td><td data-l="Stage">'+esc(STAGES[caseStage(c)])+'</td><td data-l="Limitation">'+fmtD(L.date)+' '+ragBadge(c)+'</td></tr>').join("")+'</tbody></table>':'<p class="muted">No pending SCNs.</p>')+'</div>'+
   '<div class="card" style="min-width:280px;flex:0 1 380px"><h2>Pending SCNs by stage</h2><div class="pipe">'+stageCounts.map((n,i)=>'<div class="r click" onclick="go(\'#/cases?stage='+i+'\')"><span>'+STAGES[i]+'</span><div><div class="bar" style="width:'+(n/maxSC*100)+'%"></div></div><b>'+n+'</b></div>').join("")+'</div>'+
   '<h3>Amounts</h3><div class="kv"><div>Tax proposed (pending)</div><div><b>'+inr(prop)+'</b></div><div>Tax confirmed (disposed)</div><div><b>'+inr(conf)+'</b></div></div>'+
-  '<h3>Hearings in next 7 days</h3>'+(next7.length?next7.sort((a,b)=>a.h.date.localeCompare(b.h.date)).map(({c,h})=>'<div class="small"><a href="#/case/'+c.id+'/hearings">'+fmtD(h.date)+(h.time?" "+esc(h.time):"")+' · '+esc(c.scnNo)+' · '+esc(noticeeName(c,h.noticeeId))+'</a></div>').join(""):'<p class="muted small">None.</p>')+'</div></div>';
+  '<h3>Hearings in next 7 days</h3>'+(next7.length?next7.sort((a,b)=>a.h.date.localeCompare(b.h.date)).map(({c,h})=>'<div class="small"><a href="#/case/'+c.id+'/ph">'+fmtD(h.date)+(h.time?" "+esc(h.time):"")+' · '+esc(c.scnNo)+' · '+esc(noticeeName(c,h.noticeeId))+'</a></div>').join(""):'<p class="muted small">None.</p>')+'</div></div>';
 }
 
 /* ---------------- case list ---------------- */
@@ -108,8 +110,16 @@ const SPEC={
     {k:"noticeeId",label:"For",type:"select",options:[["ALL","All noticees"]].concat(c.noticees.map(n=>[n.id,n.name]))},{k:"letterDate",label:"PH letter dated",type:"date"},
     {k:"date",label:"Hearing date",type:"date"},{k:"time",label:"Time",ph:"11:00"},
     {k:"mode",label:"Mode",type:"select",options:["Physical","Virtual"]},{k:"venue",label:"Venue / link",ph:"Office chamber / video link"},
-    {k:"status",label:"Outcome",type:"select",options:["Fixed","Attended","Adjourned at noticee's request","Adjourned by department","Not attended"]},
-    {k:"attendees",label:"Who appeared"},{k:"notes",label:"Record of hearing / notes",type:"textarea",rows:5}],
+    {k:"sentVia",label:"PH letter sent by",type:"select",options:PH_SENT_VIA},{k:"dispatchRef",label:"Dispatch proof (speed post no. / email date)"},
+    {k:"deliveredOn",label:"Delivered to the noticee on",type:"date"},
+    {k:"status",label:"Outcome",type:"select",options:PH_OUTCOMES},
+    {k:"attendees",label:"Who appeared",ph:"Shri A.B., CA, authorised representative"},{k:"adjReason",label:"Reason for adjournment (if adjourned)"},
+    {k:"nextDate",label:"If adjourned / not attended: next hearing on",type:"date",help:"A new hearing entry is created for this date."},{k:"nextTime",label:"Next hearing time",ph:"11:00"},
+    {k:"notes",label:"What was said at the hearing (record)",type:"textarea",rows:4},
+    {k:"pointsText",label:"Points raised at the hearing (one per line; start a line with the SCN para in brackets, e.g. [4.1], to link it to that allegation)",type:"textarea",rows:5},
+    {k:"docsSubmitted",label:"Documents handed over at the hearing",full:true,ph:"Copy of e-way bills, ledger extracts (12 pages)"},
+    {k:"promisedBy",label:"Additional submission promised by",type:"date"},{k:"promisedWhat",label:"What was promised",ph:"Reconciliation statement for 2019-20"},
+    {k:"recordSigned",label:"Record",type:"check",text:"Record of PH signed by the noticee / representative"}],
   submission:c=>[
     {k:"noticeeId",label:"From",type:"select",options:[["ALL","All noticees"]].concat(c.noticees.map(n=>[n.id,n.name]))},{k:"date",label:"Received on",type:"date"},
     {k:"type",label:"Type",type:"select",options:["DRC-06 reply","Written submission","Additional submission","Documents / evidence","Submission at hearing","Other"]},
@@ -141,7 +151,7 @@ async function editSub(caseId,key,specName,itemId,label){
   const item=itemId?list.find(x=>x.id===itemId):{id:uid()};
   if(!itemId){
     if(specName==="demand"){ if(c.noticees[0]) item.noticeeId=c.noticees[0].id; item.decision="Pending"; item.section=c.section?c.section+"(1)":""; }
-    if(specName==="hearing"){ item.noticeeId="ALL"; item.status="Fixed"; item.mode="Physical"; item.letterDate=todayIso(); }
+    if(specName==="hearing"){ item.noticeeId=c.noticees.length===1?c.noticees[0].id:"ALL"; item.status="Fixed"; item.mode="Physical"; item.letterDate=todayIso(); item.sentVia=""; }
     if(specName==="noticee"){ item.stage=0; item.role=c.noticees.length?"Co-noticee":"Main taxpayer"; }
     if(specName==="submission"){ item.noticeeId=c.noticees.length===1?c.noticees[0].id:"ALL"; item.date=todayIso(); item.type="DRC-06 reply"; }
     if(specName==="allegation"){ item.decision="Pending"; item.noticeeIds=[]; }
@@ -151,12 +161,13 @@ async function editSub(caseId,key,specName,itemId,label){
     if(specName==="noticee") out.stage=Number(out.stage)||0;
     if(specName==="allegation" && window.__pendingLibs){ out.libraryRefs=[...new Set([...(out.libraryRefs||[]),...window.__pendingLibs])]; window.__pendingLibs=null; }
     const i=list.findIndex(x=>x.id===out.id); if(i>=0) list[i]=out; else list.push(out);
+    if(/^hearing/.test(specName)) phAfterSave(c,out);
     const ok=await saveCase(c,(itemId?"Edited ":"Added ")+label.toLowerCase()+(out.name?": "+out.name:out.scnPara?" (para "+out.scnPara+")":""));
     if(ok && specName==="noticee" && !itemId && out.gstin && out.gstin.length===15 && !gstinOk(out.gstin)) toast("Check the GSTIN: its check digit does not match.",4000);
     if(ok && specName==="approval" && out.status==="Pending" && !itemId) preApprovalChecklist(caseId);
   },{wide:specName==="allegation",onDelete:itemId?async()=>{ c[key]=list.filter(x=>x.id!==itemId); if(key==="noticees") c.demands=c.demands.filter(d=>d.noticeeId!==itemId); if(key==="attachments"&&state.store===ServerStore) await ServerStore.deleteFile(caseId,itemId); await saveCase(c,"Deleted "+label.toLowerCase()); }:null,
     validate:specName==="noticee"?(o=>!o.name?"Enter the noticee's name.":null):null,
-    extra:specName==="allegation"?libraryPickerHtml():""});
+    extra:specName==="allegation"?phPointsPickerHtml(c)+libraryPickerHtml():""});
 }
 function stageSelect(c,n){ return '<select class="stage-sel" onchange="setStage(\''+c.id+'\',\''+n.id+'\',this.value,this)">'+STAGES.map((s,i)=>'<option value="'+i+'"'+(Number(n.stage)===i?" selected":"")+'>'+s+'</option>').join("")+'</select>'; }
 async function setStage(cid,nid,v,el){
@@ -186,7 +197,7 @@ const btn=(label,js,cls)=>'<button class="btn '+(cls||"sec")+' sm" onclick="'+js
 function viewCase(){
   const c=getCase(state.route.id); if(!c) return '<div class="card">Case not found. <a href="#/cases">Back to cases</a></div>';
   const L=limitation(c), tab=state.route.tab, T=demandTotals(c), cid=c.id;
-  const tabs=[["overview","Overview"],["noticees","Noticees ("+c.noticees.length+")"],["demand","Demand"],["paras","Para-wise ("+c.allegations.length+")"],["hearings","Hearings ("+c.hearings.length+")"],["replies","Replies ("+c.submissions.length+")"],["docs","Documents ("+c.attachments.length+")"],["order","Approval & order"],["log","History"]];
+  const tabs=[["overview","Overview"],["noticees","Noticees ("+c.noticees.length+")"],["demand","Demand"],["paras","Para-wise ("+c.allegations.length+")"],["ph","Personal hearing ("+c.hearings.length+")"],["replies","Replies ("+c.submissions.length+")"],["docs","Documents ("+c.attachments.length+")"],["order","Approval & order"],["log","History"]];
   let body="";
   if(tab==="overview"){
     const ch=checks(c), lk=linkedCases(c), po=properOfficer(c);
@@ -212,19 +223,16 @@ function viewCase(){
     '<p class="small muted">* Interest calculated under s.50 from the "interest from" date to the order date (or today) on the tax confirmed (or proposed). It is shown as a working; enter a figure in "Interest confirmed" only if the order quantifies it.</p>';
   } else if(tab==="paras"){
     body=viewParas(c);
-  } else if(tab==="hearings"){
-    const hs=c.hearings.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-    body='<div class="row" style="margin-bottom:8px"><span class="grow muted small">'+c.noticees.map(n=>esc(n.name)+": "+adjournments(c,n.id)+" of 3 adjournments").join(" · ")+'</span>'+btn("+ Add hearing","editSub('"+cid+"','hearings','hearing',null,'Hearing')","")+'</div>'+
-    (hs.length?hs.map(h=>'<div class="list-card"><div class="row"><b class="grow click" onclick="editSub(\''+cid+'\',\'hearings\',\'hearing\',\''+h.id+'\',\'Hearing\')">'+fmtD(h.date)+(h.time?" · "+esc(h.time):"")+' · '+esc(noticeeName(c,h.noticeeId))+'</b><span class="badge '+(h.status==="Attended"?"b-green":h.status==="Fixed"?"b-blue":h.status==="Not attended"?"b-red":"b-amber")+'">'+esc(h.status)+'</span></div><div class="small muted">'+esc(h.mode||"")+(h.venue?" · "+esc(h.venue):"")+(h.letterDate?" · PH letter dated "+fmtD(h.letterDate):"")+(h.attendees?" · Appeared: "+esc(h.attendees):"")+'</div>'+(h.notes?'<div class="small pre" style="margin-top:4px">'+esc(h.notes)+'</div>':'')+
-      '<div class="row" style="margin-top:6px">'+btn("PH letter (Word)","docLetter('"+cid+"','ph','"+h.id+"')")+btn("Next-date letter (Word)","docLetter('"+cid+"','adj','"+h.id+"')")+btn("Record of PH (Word)","docLetter('"+cid+"','phrec','"+h.id+"')")+btn("Edit","editSub('"+cid+"','hearings','hearing','"+h.id+"','Hearing')")+'</div></div>').join(""):'<div class="card muted">No hearing recorded. Add one to generate the PH letter.</div>');
+  } else if(tab==="ph"||tab==="hearings"){
+    body=viewCasePH(c);
   } else if(tab==="replies"){
     const ss=c.submissions.slice().sort((a,b)=>(b.date||"").localeCompare(a.date||""));
     body='<div class="row" style="margin-bottom:8px"><span class="grow muted small">Record each reply here. Attach the scanned copy under Documents.</span>'+btn("+ Add reply / submission","editSub('"+cid+"','submissions','submission',null,'Submission')","")+'</div>'+
-    (ss.length?ss.map(x=>'<div class="list-card click" onclick="editSub(\''+cid+'\',\'submissions\',\'submission\',\''+x.id+'\',\'Submission\')"><div class="row"><b class="grow">'+fmtD(x.date)+' · '+esc(x.type)+'</b><span class="small muted">'+esc(noticeeName(c,x.noticeeId))+(x.pages?" · "+x.pages+" pages":"")+'</span></div>'+(x.summary?'<div class="small pre" style="margin-top:4px">'+esc(x.summary)+'</div>':'')+'</div>').join(""):'<div class="card muted">No reply or submission recorded.</div>');
+    (ss.length?ss.map(x=>'<div class="list-card click" onclick="editSub(\''+cid+'\',\'submissions\',\'submission\',\''+x.id+'\',\'Submission\')"><div class="row"><b class="grow">'+fmtD(x.date)+' · '+esc(x.type)+'</b><span class="small muted">'+esc(noticeeName(c,x.noticeeId))+(x.pages?" · "+x.pages+" pages":"")+(x.atHearingId?" · handed over at hearing":"")+'</span></div>'+(x.summary?'<div class="small pre" style="margin-top:4px">'+esc(x.summary)+'</div>':'')+'</div>').join(""):'<div class="card muted">No reply or submission recorded.</div>');
   } else if(tab==="docs"){
     body=viewDocs(c);
   } else if(tab==="order"){
-    body='<div class="card"><div class="row"><h2 class="grow">Drafting</h2></div><div class="row">'+btn("Pre-approval checklist","preApprovalChecklist('"+cid+"')")+btn("Draft Order-in-Original (Word)","docOIO('"+cid+"')","")+btn("Covering letter (Word)","pickNoticeeThen('"+cid+"','cover')")+btn("Corrigendum (Word)","pickNoticeeThen('"+cid+"','corr')")+'</div><p class="small muted">The draft order is built from the SCN details, brief facts, hearings, replies, the para-wise findings and the decisions on the Demand tab. Edit it in Word before submitting.</p></div>'+
+    body='<div class="card"><div class="row"><h2 class="grow">Drafting</h2></div><div class="row">'+btn("Pre-approval checklist","preApprovalChecklist('"+cid+"')")+btn("Draft Order-in-Original (Word)","docOIO('"+cid+"')","")+btn("Covering letter (Word)","pickNoticeeThen('"+cid+"','cover')")+btn("Corrigendum (Word)","pickNoticeeThen('"+cid+"','corr')")+'</div><p class="small muted">The draft order is built from the SCN details, brief facts, the personal hearing history, replies, the para-wise findings and the decisions on the Demand tab. Edit it in Word before submitting.</p></div>'+phOrderCard(c)+
     '<div class="card"><div class="row"><h2 class="grow">Approval</h2>'+btn("+ Add","editSub('"+cid+"','approvals','approval',null,'Approval step')","")+'</div>'+
     (c.approvals.length?'<table class="resp"><thead><tr><th>Submitted</th><th>To</th><th>Status</th><th>Decided</th><th>Remarks</th></tr></thead><tbody>'+c.approvals.map(a=>'<tr class="click" onclick="editSub(\''+cid+'\',\'approvals\',\'approval\',\''+a.id+'\',\'Approval step\')"><td data-l="Submitted">'+fmtD(a.submittedOn)+'</td><td data-l="To">'+esc(a.to)+'</td><td data-l="Status">'+esc(a.status)+(a.status==="Pending"&&a.submittedOn?' <span class="muted small">('+daysBetween(a.submittedOn,todayIso())+' days)</span>':'')+'</td><td data-l="Decided">'+fmtD(a.decidedOn)+'</td><td data-l="Remarks">'+esc(a.remarks||"")+'</td></tr>').join("")+'</tbody></table>':'<p class="muted small">Not yet submitted for approval.</p>')+'</div>'+
     '<div class="card"><h2>Orders by noticee</h2><table class="resp"><thead><tr><th>Noticee</th><th>Order no. / date</th><th>DIN</th><th>DRC-07</th><th>Served</th><th>Post-order</th></tr></thead><tbody>'+c.noticees.map(n=>'<tr class="click" onclick="editSub(\''+cid+'\',\'noticees\',\'noticee\',\''+n.id+'\',\'Noticee\')"><td data-l="Noticee">'+esc(n.name)+'</td><td data-l="Order">'+esc(n.orderNo||"–")+'<br><span class="small muted">'+fmtD(n.orderDate)+'</span></td><td data-l="DIN">'+esc(n.orderDin||"–")+'</td><td data-l="DRC-07">'+esc(n.drc07Arn||"–")+'<br><span class="small muted">'+fmtD(n.uploadDate)+'</span></td><td data-l="Served">'+fmtD(n.servedDate)+'</td><td data-l="Post-order">'+esc(n.postOrder||"–")+'</td></tr>').join("")+'</tbody></table></div>'+
